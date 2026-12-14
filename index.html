@@ -928,59 +928,29 @@
       isCapturing: false,
       overlayImageCache: {}
     };
-      // 4. 하단 학교 브랜딩 및 날짜 텍스트 (좌/우 2개 스트립 각각 출력 - 전 프레임 통일)
-      if (!frame.hideDefaultFooter) {
-        const gradDateStr = getFormattedDate();
-        for (let col = 0; col < 2; col++) {
-          const centerX = col * PRINT_LAYOUT.stripWidth + PRINT_LAYOUT.stripWidth / 2;
 
-          ctx.fillStyle = frame.textColor;
-          ctx.font = '900 27px "Noto Sans KR", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(frame.footerTitle || '북원여자고등학교 제43회 졸업식', centerX, PRINT_LAYOUT.footerStartY + 52);
+    /**
+     * =========================================================================
+     * [5] Web Audio API 효과음 유틸리티 (외부 오디오 파일 없이 동작)
+     * =========================================================================
+     */
+    let audioCtx = null;
 
-          ctx.fillStyle = frame.subTextColor;
-          ctx.font = '600 17px "Noto Sans KR", sans-serif';
-          ctx.fillText(frame.footerSub || '함께한 3년의 기억을 품고, 더 빛날 내일을 향해', centerX, PRINT_LAYOUT.footerStartY + 94);
-
-          ctx.fillStyle = frame.accentColor;
-          ctx.font = '700 18px "Inter", sans-serif';
-          ctx.fillText(gradDateStr, centerX, PRINT_LAYOUT.footerStartY + 132);
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
         }
       }
-    function stopPrintReturnTimer() {
-      if (state.printReturnTimer) {
-        clearInterval(state.printReturnTimer);
-        state.printReturnTimer = null;
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
       }
+      return audioCtx;
     }
 
-    function startPrintReturnCountdown(seconds = 30) {
-      stopPrintReturnTimer();
-      let remaining = seconds;
-      const countdownEl = document.getElementById('printing-countdown-sec');
-      if (countdownEl) countdownEl.textContent = String(remaining);
-
-      state.printReturnTimer = setInterval(() => {
-        remaining -= 1;
-        if (countdownEl) {
-          countdownEl.textContent = String(Math.max(0, remaining));
-        }
-        if (remaining <= 0) {
-          stopPrintReturnTimer();
-          resetToStart();
-        }
-      }, 1000);
-    }
-
-    async function executePrint() {
-      const overlay = document.getElementById('printing-overlay');
-      const desc = document.getElementById('printing-status-desc');
-      desc.innerHTML = `연결된 프린터(캐논 셀피 CP1500)로<br />총 <strong>${state.copies}장</strong>을 출력하고 있습니다. 잠시만 기다려 주세요.`;
-      overlay.classList.remove('hidden');
-      startPrintReturnCountdown(30);
-
+    function playBeep(isFinalSecond = false) {
+      if (!state.soundEnabled) return;
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1619,25 +1589,25 @@
         }
       }
 
-      // 4. 하단 학교 브랜딩 및 날짜 텍스트 (좌/우 2개 스트립 각각 출력)
+      // 4. 하단 학교 브랜딩 및 날짜 텍스트 (좌/우 2개 스트립 각각 출력 - 전 프레임 통일)
       if (!frame.hideDefaultFooter) {
         const gradDateStr = getFormattedDate();
         for (let col = 0; col < 2; col++) {
           const centerX = col * PRINT_LAYOUT.stripWidth + PRINT_LAYOUT.stripWidth / 2;
 
           ctx.fillStyle = frame.textColor;
-          ctx.font = '900 28px "Noto Sans KR", sans-serif';
+          ctx.font = '900 27px "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(frame.footerTitle || '북원여자고등학교 제43회 졸업식', centerX, PRINT_LAYOUT.footerStartY + 56);
+          ctx.fillText(frame.footerTitle || '북원여자고등학교 제43회 졸업식', centerX, PRINT_LAYOUT.footerStartY + 52);
 
           ctx.fillStyle = frame.subTextColor;
-          ctx.font = '600 17px "Inter", "Noto Sans KR", sans-serif';
-          ctx.fillText(frame.footerSub || "BUKWON GIRLS' HIGH SCHOOL", centerX, PRINT_LAYOUT.footerStartY + 98);
+          ctx.font = '600 17px "Noto Sans KR", sans-serif';
+          ctx.fillText(frame.footerSub || '함께한 3년의 기억을 품고, 더 빛날 내일을 향해', centerX, PRINT_LAYOUT.footerStartY + 94);
 
           ctx.fillStyle = frame.accentColor;
           ctx.font = '700 18px "Inter", sans-serif';
-          ctx.fillText(gradDateStr, centerX, PRINT_LAYOUT.footerStartY + 134);
+          ctx.fillText(gradDateStr, centerX, PRINT_LAYOUT.footerStartY + 132);
         }
       }
 
@@ -1916,11 +1886,37 @@
       }
     }
 
+    function stopPrintReturnTimer() {
+      if (state.printReturnTimer) {
+        clearInterval(state.printReturnTimer);
+        state.printReturnTimer = null;
+      }
+    }
+
+    function startPrintReturnCountdown(seconds = 30) {
+      stopPrintReturnTimer();
+      let remaining = seconds;
+      const countdownEl = document.getElementById('printing-countdown-sec');
+      if (countdownEl) countdownEl.textContent = String(remaining);
+
+      state.printReturnTimer = setInterval(() => {
+        remaining -= 1;
+        if (countdownEl) {
+          countdownEl.textContent = String(Math.max(0, remaining));
+        }
+        if (remaining <= 0) {
+          stopPrintReturnTimer();
+          resetToStart();
+        }
+      }, 1000);
+    }
+
     async function executePrint() {
       const overlay = document.getElementById('printing-overlay');
       const desc = document.getElementById('printing-status-desc');
       desc.innerHTML = `연결된 프린터(캐논 셀피 CP1500)로<br />총 <strong>${state.copies}장</strong>을 출력하고 있습니다. 잠시만 기다려 주세요.`;
       overlay.classList.remove('hidden');
+      startPrintReturnCountdown(30);
 
       try {
         // 1. 300 DPI 원본 해상도(1200×1800)로 최종 4×6 이미지 생성
