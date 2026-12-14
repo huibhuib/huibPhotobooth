@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>북원여고 인생네컷</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QR 코드 생성 라이브러리 (사진 공유용) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Noto Sans KR & Inter 폰트 로드 (오프라인 시 시스템 폰트로 자동 폴백) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 기본 폰트 및 태블릿 터치 최적화 */
+    html, body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+    }
+
+    /* 전면 카메라 좌우 반전 (거울 모드) */
+    .mirror-video {
+      transform: scaleX(-1);
+    }
+
+    /* 촬영 순간 플래시 애니메이션 */
+    @keyframes flashFade {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .animate-flash {
+      animation: flashFade 0.45s ease-out forwards;
+    }
+
+    /* 카운트다운 숫자 팝 애니메이션 */
+    @keyframes countPop {
+      0% { transform: scale(1.35); opacity: 0; }
+      25% { transform: scale(1); opacity: 1; }
+      85% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.2; }
+    }
+    .animate-count {
+      animation: countPop 0.95s ease-out infinite;
+    }
+
+    /* 프린터 인쇄 애니메이션 */
+    @keyframes printSlide {
+      0% { transform: translateY(-14px); opacity: 0.3; }
+      50% { transform: translateY(4px); opacity: 1; }
+      100% { transform: translateY(16px); opacity: 0.3; }
+    }
+    .animate-print-paper {
+      animation: printSlide 1.5s ease-in-out infinite;
+    }
+
+    /* 스크롤바 숨김 유틸리티 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =====================================================================
+       캐논 셀피 CP1500 + RP-108 (4×6인치 / 엽서 크기) 전용 인쇄 스타일
+       ===================================================================== */
+    #print-area {
+      display: none;
+    }
+
+    @page {
+      size: 4in 6in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 4in;
+        height: 6in;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* 앱 UI 전체 숨김 */
+      #app,
+      #toast-container,
+      #printing-overlay {
+        display: none !important;
+      }
+
+      /* 인쇄 전용 영역만 표시 */
+      #print-area {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 인쇄 매수만큼 생성되는 4x6 페이지 */
+      .print-page {
+        width: 4in;
+        height: 6in;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* 마지막 페이지는 빈 용지 출력을 방지하기 위해 페이지 나누기 제거 */
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-page img {
+        width: 4in;
+        height: 6in;
+        object-fit: fill;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-dvh w-full overflow-x-hidden">
+
+  <!-- =====================================================================
+       메인 애플리케이션 컨테이너
+       ===================================================================== -->
+  <div id="app" class="w-full min-h-dvh flex flex-col">
+
+    <!-- ===================================================================
+         1. 첫 화면 (Start Screen) — 촬영 시작 버튼만 깔끔하게 배치
+         =================================================================== -->
+    <section id="screen-start" class="screen flex-1 flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50">
+      <div class="w-full max-w-md flex flex-col items-center text-center gap-10">
+        <!-- 타이틀 로고 영역 -->
+        <div class="flex flex-col items-center gap-3">
+          <span class="px-4 py-1.5 rounded-full bg-rose-100 text-rose-600 text-sm font-bold tracking-wider">
+            북원여자고등학교 제43회 졸업식
+          </span>
+          <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-slate-900">
+            북원여고 인생네컷
+          </h1>
+        </div>
+
+        <!-- 촬영 시작 버튼 -->
+        <button
+          id="btn-start-shoot"
+          type="button"
+          class="w-full max-w-xs py-6 px-10 rounded-3xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-95 text-white text-2xl sm:text-3xl font-extrabold shadow-xl shadow-rose-200 transition-all duration-150 flex items-center justify-center gap-3"
+        >
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+          </svg>
+          <span>촬영 시작</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. 카메라 촬영 화면 (Camera Screen) — 전면 카메라 + 5초 타이머 × 6장
+         =================================================================== -->
+    <section id="screen-camera" class="screen hidden flex-1 flex flex-col bg-slate-950 text-white p-4 sm:p-6">
+      <!-- 상단 상태 바 -->
+      <header class="w-full max-w-5xl mx-auto flex items-center justify-between mb-3 sm:mb-4">
+        <div class="flex items-center gap-3">
+          <span id="camera-round-badge" class="px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-sm font-bold">
+            1차 촬영
+          </span>
+          <span class="text-lg sm:text-xl font-bold tracking-tight">
+            <span id="camera-shot-current" class="text-rose-400">1</span>
+            <span class="text-slate-400"> / 6</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- 효과음 음소거 토글 -->
+          <button
+            id="btn-toggle-sound"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition flex items-center gap-1.5"
+            aria-label="효과음 켜기/끄기"
+          >
+            <span id="sound-icon">🔊</span>
+            <span class="hidden sm:inline">효과음</span>
+          </button>
+          <!-- 처음 화면으로 취소 -->
+          <button
+            id="btn-cancel-camera"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition"
+          >
+            처음으로
+          </button>
+        </div>
+      </header>
+
+      <!-- 중앙 카메라 뷰파인더 -->
+      <div class="flex-1 w-full max-w-4xl mx-auto flex flex-col items-center justify-center min-h-0">
+        <div class="relative w-full max-h-[72dvh] aspect-[4/3] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800 flex items-center justify-center">
+          <!-- 실시간 전면 카메라 비디오 -->
+          <video
+            id="camera-video"
+            autoplay
+            playsinline
+            muted
+            class="w-full h-full object-cover mirror-video"
+          ></video>
+
+          <!-- 카메라 오류 / 권한 안내 오버레이 -->
+          <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center gap-4 z-30">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl">
+              📷
+            </div>
+            <h2 class="text-xl font-bold text-white">전면 카메라를 실행할 수 없습니다</h2>
+            <p id="camera-error-msg" class="text-sm text-slate-300 max-w-md leading-relaxed">
+              브라우저의 카메라 권한을 허용했는지 확인해 주세요.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+              <button
+                id="btn-retry-camera"
+                type="button"
+                class="px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition"
+              >
+                카메라 다시 시도
+              </button>
+              <button
+                id="btn-demo-capture"
+                type="button"
+                class="px-5 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold transition"
+              >
+                테스트용 샘플 사진으로 진행
+              </button>
+            </div>
+          </div>
+
+          <!-- 5초 카운트다운 숫자 오버레이 -->
+          <div id="countdown-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+            <span
+              id="countdown-number"
+              class="text-[110px] sm:text-[150px] font-black text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)] leading-none"
+            >
+              5
+            </span>
+          </div>
+
+          <!-- 셔터 플래시 오버레이 -->
+          <div id="shutter-flash" class="pointer-events-none hidden absolute inset-0 bg-white z-20"></div>
+
+          <!-- 하단 안내 문구 -->
+          <div class="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-black/55 backdrop-blur-sm text-xs sm:text-sm font-medium text-white/90 whitespace-nowrap z-10">
+            5초마다 자동으로 촬영됩니다 · 카메라를 바라봐 주세요!
+          </div>
+        </div>
+
+        <!-- 실시간 카메라 필터 선택 바 -->
+        <div class="w-full max-w-3xl mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          <span class="text-xs font-bold text-slate-400 shrink-0 mr-1">필터</span>
+          <div id="camera-filter-bar" class="flex items-center gap-2">
+            <!-- JS로 필터 버튼 생성 -->
+          </div>
+        </div>
+
+        <!-- 하단 촬영 진행 썸네일 바 (6칸) -->
+        <div id="camera-progress-strip" class="w-full max-w-3xl grid grid-cols-6 gap-2 sm:gap-3 mt-3">
+          <!-- JS로 6개 슬롯 생성 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. 1차 촬영 결과 확인 화면 (6장 확인 후 다시찍기 / 사진 고르기 선택)
+         =================================================================== -->
+    <section id="screen-review" class="screen hidden flex-1 flex flex-col p-4 sm:p-8 max-w-6xl w-full mx-auto">
+      <header class="text-center mb-5 sm:mb-7">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-rose-100 text-rose-600 text-xs sm:text-sm font-bold mb-2">
+          1차 촬영 완료 (총 6장)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          촬영된 6장의 사진을 확인해 주세요
+        </h2>
+        <p class="text-sm sm:text-base text-slate-500 mt-1">
+          마음에 들지 않으면 6장을 추가로 더 찍거나, 바로 사진 고르기로 넘어갈 수 있어요.
+        </p>
+      </header>
+
+      <!-- 촬영된 6장 그리드 -->
+      <div id="review-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 flex-1 content-center mb-6">
+        <!-- JS로 6장 렌더링 -->
+      </div>
+
+      <!-- 하단 선택 버튼 -->
+      <div class="w-full max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pb-2">
+        <button
+          id="btn-reshoot"
+          type="button"
+          class="py-4 sm:py-5 px-6 rounded-2xl bg-white border-2 border-slate-300 hover:border-rose-400 hover:bg-rose-50 active:scale-[0.98] text-slate-800 text-lg sm:text-xl font-bold shadow-sm transition flex flex-col items-center justify-center"
+        >
+          <span>다시 찍기</span>
+          <span class="text-xs font-medium text-slate-500 mt-0.5">6장 추가 촬영 (총 12장 중 선택)</span>
+        </button>
+
+        <button
+          id="btn-go-select"
+          type="button"
+          class="py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] text-white text-lg sm:text-xl font-extrabold shadow-lg shadow-rose-200 transition flex flex-col items-center justify-center"
+        >
+          <span>사진 고르기</span>
+          <span class="text-xs font-medium text-rose-100 mt-0.5">현재 6장 중에서 4장 선택</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. 사진 고르기 화면 (6장 또는 12장 중 4장 선택 + 실시간 4×6 프레임 배치)
+         =================================================================== -->
+    <section id="screen-select" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 max-w-7xl w-full mx-auto">
+      <!-- 상단 헤더 -->
+      <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            프레임에 넣을 사진 4장을 골라주세요
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            사진을 누르면 1행부터 순서대로 1열·2열에 똑같이 배치됩니다. (다시 누르면 해제)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-clear-selection"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition"
+          >
+            선택 초기화
+          </button>
+          <span id="select-count-badge" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-600 text-sm font-extrabold">
+            0 / 4 선택됨
+          </span>
+        </div>
+      </header>
+
+      <!-- 메인 콘텐츠: 좌측 사진 목록 + 우측 4×6 프레임 미리보기 -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start min-h-0">
+        <!-- 사진 목록 영역 -->
+        <div class="lg:col-span-7 xl:col-span-8 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200">
+          <div id="select-photo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- JS로 6장 또는 12장 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 4×6 실시간 프레임 미리보기 영역 -->
+        <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col items-center gap-4 lg:sticky lg:top-4">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">4×6 인화지 미리보기</span>
+            <span class="text-xs font-medium text-slate-400">1열·2열 동일 배치</span>
+          </div>
+
+          <!-- 실시간 4×6 캔버스 미리보기 -->
+          <div class="w-full max-w-[300px] sm:max-w-[320px] aspect-[2/3] rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-100">
+            <canvas id="select-preview-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- 프레임 고르기 이동 버튼 (4장 선택 시 활성화) -->
+          <button
+            id="btn-go-frame"
+            type="button"
+            disabled
+            class="w-full py-4 px-6 rounded-2xl text-lg font-extrabold transition-all duration-150 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] text-white shadow-lg shadow-rose-200 disabled:shadow-none"
+          >
+            프레임 고르기 (0/4)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. 프레임 고르기 화면 (등록된 모든 프레임 표시 및 실시간 변경)
+         =================================================================== -->
+    <section id="screen-frame" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 max-w-7xl w-full mx-auto">
+      <!-- 상단 헤더 -->
+      <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            마음에 드는 프레임을 골라주세요
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            프레임을 선택하면 오른쪽 4×6 인화지 미리보기에 즉시 적용됩니다.
+          </p>
+        </div>
+
+        <button
+          id="btn-back-to-select"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition"
+        >
+          ← 사진 다시 고르기
+        </button>
+      </header>
+
+      <!-- 메인 콘텐츠: 좌측 프레임 리스트 + 우측 4×6 미리보기 -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 좌측: 사진 필터 선택 + 등록된 프레임 목록 -->
+        <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+          <!-- 사진 필터 선택 카드 -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-slate-700">사진 필터 선택</span>
+              <span id="selected-filter-name" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
+                원본
+              </span>
+            </div>
+            <div id="frame-filter-bar" class="flex flex-wrap gap-2">
+              <!-- JS로 필터 선택 버튼 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 등록된 프레임 목록 카드 -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-slate-700">전체 프레임 목록</span>
+              <span id="frame-total-count" class="text-xs font-semibold text-slate-400">총 0개</span>
+            </div>
+
+            <div id="frame-list-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              <!-- JS에서 FRAMES 배열을 기반으로 자동 렌더링 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 선택된 프레임 미리보기 + 다음 단계 버튼 -->
+        <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col items-center gap-4 lg:sticky lg:top-4">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">선택된 프레임</span>
+            <span id="selected-frame-name" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
+              클래식 화이트
+            </span>
+          </div>
+
+          <div class="w-full max-w-[300px] sm:max-w-[340px] aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
+            <canvas id="frame-preview-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <button
+            id="btn-go-print"
+            type="button"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] text-white text-lg font-extrabold shadow-lg shadow-rose-200 transition"
+          >
+            다음: 인쇄 장수 선택 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. 인쇄 장수 선택 및 인쇄 화면 (Print Screen)
+         =================================================================== -->
+    <section id="screen-print" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 max-w-5xl w-full mx-auto justify-center">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
+        <!-- 최종 4×6 완성본 미리보기 -->
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-full max-w-[320px] aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
+            <canvas id="print-preview-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <span class="text-xs text-slate-400 font-medium">
+            캐논 셀피 CP1500 · RP-108 (4×6인치 / 2줄 컷)
+          </span>
+        </div>
+
+        <!-- 인쇄 매수 설정 및 실행 컨트롤 -->
+        <div class="flex flex-col gap-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold mb-2">
+              마지막 단계
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              인쇄 장수를 선택해 주세요
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              인화지 1장을 출력하면 가운데를 잘라 2줄(2명)로 나눠 가질 수 있어요.
+            </p>
+          </div>
+
+          <!-- 장수 스테퍼 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex items-center justify-between">
+            <button
+              id="btn-copies-minus"
+              type="button"
+              class="w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-slate-700 shadow-sm transition flex items-center justify-center"
+              aria-label="인쇄 장수 줄이기"
+            >
+              −
+            </button>
+
+            <div class="text-center">
+              <div class="text-4xl font-black text-slate-900">
+                <span id="print-copies-value">1</span><span class="text-xl font-bold text-slate-500 ml-1">장</span>
+              </div>
+              <div id="print-strips-hint" class="text-xs font-semibold text-rose-500 mt-1">
+                인생네컷 총 2줄 출력
+              </div>
+            </div>
+
+            <button
+              id="btn-copies-plus"
+              type="button"
+              class="w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-slate-700 shadow-sm transition flex items-center justify-center"
+              aria-label="인쇄 장수 늘리기"
+            >
+              +
+            </button>
+          </div>
+
+          <!-- 인쇄 실행 버튼 -->
+          <div class="flex flex-col gap-3">
+            <button
+              id="btn-start-print"
+              type="button"
+              class="w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] text-white text-xl font-extrabold shadow-xl shadow-rose-200 transition flex items-center justify-center gap-2.5"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+              </svg>
+              <span>인쇄하기</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                id="btn-back-to-frame"
+                type="button"
+                class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+              >
+                ← 프레임 다시 고르기
+              </button>
+              <button
+                id="btn-download-png"
+                type="button"
+                class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+              >
+                이미지 저장 (PNG)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================================
+       인쇄 중 오버레이 ("인쇄 중입니다" + QR 사진 공유 표시)
+       ===================================================================== -->
+  <div id="printing-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl flex flex-col items-center gap-4 my-auto">
+      <!-- 프린터 아이콘 애니메이션 -->
+      <div class="relative w-20 h-20 rounded-3xl bg-rose-50 flex items-center justify-center overflow-hidden">
+        <div class="animate-print-paper text-4xl">🖨️</div>
+      </div>
+
+      <div>
+        <h3 class="text-2xl sm:text-3xl font-black text-slate-900">인쇄 중입니다</h3>
+        <p id="printing-status-desc" class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+          연결된 프린터(캐논 셀피 CP1500)로<br />
+          총 1장을 출력하고 있습니다. 잠시만 기다려 주세요.
+        </p>
+      </div>
+
+      <!-- 사진 공유 QR 코드 영역 -->
+      <div class="w-full bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center gap-2.5">
+        <span class="text-xs font-extrabold text-rose-600 bg-rose-100 px-3 py-1 rounded-full">
+          📱 스마트폰 사진 다운로드 QR
+        </span>
+
+        <!-- QR 코드가 렌더링되는 컨테이너 -->
+        <div id="qr-code-box" class="w-[176px] h-[176px] bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-center p-2">
+          <span class="text-xs text-slate-400 font-semibold">QR 코드 생성 중...</span>
+        </div>
+
+        <p id="qr-status-text" class="text-xs text-slate-500 font-medium leading-snug">
+          사진을 업로드하고 있습니다. 잠시만 기다려 주세요...
+        </p>
+
+        <button
+          id="btn-retry-qr"
+          type="button"
+          class="hidden px-4 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+        >
+          QR 다시 생성하기
+        </button>
+      </div>
+
+      <!-- 인쇄 완료 후 다음 촬영자를 위한 복귀 버튼 -->
+      <div class="w-full flex flex-col gap-2 mt-1">
+        <button
+          id="btn-finish-home"
+          type="button"
+          class="w-full py-3.5 px-6 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-base sm:text-lg font-extrabold shadow-lg shadow-rose-200 transition"
+        >
+          인쇄 완료 · 처음으로 돌아가기
+        </button>
+        <button
+          id="btn-close-printing-overlay"
+          type="button"
+          class="w-full py-2.5 px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold transition"
+        >
+          인쇄 설정 화면으로 돌아가기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       토스트 알림 컨테이너 (alert() 대체용)
+       ===================================================================== -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- =====================================================================
+       실제 4×6 인화지 인쇄 전용 DOM (화면에서는 숨김, @media print에서만 표시)
+       ===================================================================== -->
+  <div id="print-area"></div>
+
+  <!-- 촬영용 숨김 오프스크린 캔버스 -->
+  <canvas id="capture-canvas" class="hidden"></canvas>
+
+  <!-- =====================================================================
+       애플리케이션 JavaScript 로직
+       ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * [0] QR 사진 공유용 구글 앱스크립트(Code.gs) 웹 앱 URL 설정
+     * -------------------------------------------------------------------------
+     * Code.gs 를 구글 앱스크립트에 배포한 뒤 생성된 웹 앱 URL(/exec)을
+     * 아래 따옴표 안에 붙여넣으면 '인쇄 중입니다' 화면에 QR 코드가 자동 생성됩니다.
+     * 예: 'https://script.google.com/macros/s/AKfycb.../exec'
+     * =========================================================================
+     */
+    const GAS_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzahQL5_5hAszRVae8mQi9XOnaprt8b7kWwTjeWwLWAeCLiVODs6mTjYK7r1qfLsdo-fA/exec';
+
+    /**
+     * =========================================================================
+     * [0-1] 카메라 및 사진 필터 목록 (FILTERS)
+     * -------------------------------------------------------------------------
+     * 원본 사진은 그대로 보존하고, 선택한 필터를 실시간 및 최종 인쇄에 적용합니다.
+     * =========================================================================
+     */
+    const FILTERS = [
+      { id: 'original', name: '원본', emoji: '✨', css: 'none' },
+      { id: 'bright', name: '뽀샤시', emoji: '🌸', css: 'brightness(1.12) contrast(0.95) saturate(1.08)' },
+      { id: 'peach', name: '복숭아 핑크', emoji: '🍑', css: 'brightness(1.08) contrast(0.95) saturate(1.18) sepia(0.14) hue-rotate(-10deg)' },
+      { id: 'cool', name: '청량 쿨톤', emoji: '❄️', css: 'brightness(1.06) contrast(1.04) saturate(1.08) hue-rotate(8deg)' },
+      { id: 'vintage', name: '따뜻한 필름', emoji: '🎞️', css: 'brightness(1.04) contrast(1.05) sepia(0.28) saturate(1.15)' },
+      { id: 'bw', name: '흑백 감성', emoji: '🖤', css: 'grayscale(1) contrast(1.18) brightness(1.05)' },
+      { id: 'vivid', name: '선명하게', emoji: '🌈', css: 'contrast(1.12) saturate(1.26) brightness(1.03)' }
+    ];
+
+    /**
+     * =========================================================================
+     * [1] 프레임 설정 목록 (FRAMES)
+     * -------------------------------------------------------------------------
+     * 추후 새로운 프레임을 추가할 때는 아래 FRAMES 배열에 객체를 추가하면 됩니다!
+     *
+     * 방법 A) 색상/패턴으로 프레임 추가하기:
+     *   { id: 'my-frame', name: '내 프레임', bg: '#FFE4E6', textColor: '#9F1239', ... }
+     *
+     * 방법 B) 구글 드라이브에 올린 투명 PNG 프레임(1200×1800px) 추가하기 (GAS 전용):
+     *   {
+     *     id: 'custom-drive-1',
+     *     name: '북원제 특별 프레임',
+     *     bg: '#FFFFFF',
+     *     textColor: '#1E293B',
+     *     driveFileId: '구글드라이브_파일_ID', // Code.gs 를 통해 자동 로드
+     *     hideDefaultFooter: true // PNG 안에 로고가 이미 그려져 있다면 true
+     *   }
+     *
+     * 방법 C) 외부 HTTPS 투명 PNG 이미지 URL 사용:
+     *   overlayImageSrc: 'https://example.com/frame.png'
+     * =========================================================================
+     */
+    const FRAMES = [
+      {
+        id: 'classic-white',
+        name: '클래식 화이트',
+        bg: '#FFFFFF',
+        borderColor: '#E2E8F0',
+        textColor: '#0F172A',
+        subTextColor: '#64748B',
+        accentColor: '#F43F5E',
+        pattern: 'none',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: "BUKWON GIRLS' HIGH SCHOOL",
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'midnight-black',
+        name: '미드나잇 블랙',
+        bg: '#111827',
+        borderColor: '#374151',
+        textColor: '#FFFFFF',
+        subTextColor: '#9CA3AF',
+        accentColor: '#FB7185',
+        pattern: 'none',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: "BUKWON GIRLS' HIGH SCHOOL",
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'cherry-blossom',
+        name: '벚꽃 핑크',
+        bg: '#FFF1F2',
+        borderColor: '#FECDD3',
+        textColor: '#9F1239',
+        subTextColor: '#E11D48',
+        accentColor: '#FB7185',
+        pattern: 'dots',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: 'BLOOMING BUKWON 🌸',
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'sky-blue',
+        name: '청량 스카이',
+        bg: '#E0F2FE',
+        borderColor: '#BAE6FD',
+        textColor: '#0369A1',
+        subTextColor: '#0284C7',
+        accentColor: '#38BDF8',
+        pattern: 'grid',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: 'YOUTH IN BUKWON ☁️',
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'butter-cream',
+        name: '버터 옐로우',
+        bg: '#FEF9C3',
+        borderColor: '#FDE047',
+        textColor: '#854D0E',
+        subTextColor: '#A16207',
+        accentColor: '#F59E0B',
+        pattern: 'check',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: 'SUNNY GRADUATION 💛',
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'lavender-dream',
+        name: '라벤더 드림',
+        bg: '#F3E8FF',
+        borderColor: '#D8B4FE',
+        textColor: '#6B21A8',
+        subTextColor: '#9333EA',
+        accentColor: '#C084FC',
+        pattern: 'stars',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: 'DREAMING BUKWON ✨',
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'retro-film',
+        name: '레트로 필름',
+        bg: '#18181B',
+        borderColor: '#27272A',
+        textColor: '#FDE68A',
+        subTextColor: '#A1A1AA',
+        accentColor: '#F59E0B',
+        pattern: 'film',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: '35MM GRADUATION MEMORY',
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      },
+      {
+        id: 'mint-soda',
+        name: '민트 소다',
+        bg: '#CCFBF1',
+        borderColor: '#99F6E4',
+        textColor: '#115E59',
+        subTextColor: '#0D9488',
+        accentColor: '#14B8A6',
+        pattern: 'stripe',
+        footerTitle: '북원여자고등학교 제43회 졸업식',
+        footerSub: 'FRESH BEGINNING 🌿',
+        driveFileId: null,
+        overlayImageSrc: null,
+        hideDefaultFooter: false
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * [2] 4×6 인화지 캔버스 레이아웃 상수 (300 DPI 기준: 1200 × 1800 px)
+     * - 좌측 스트립(1열): X = 0 ~ 600
+     * - 우측 스트립(2열): X = 600 ~ 1200
+     * - 1행~4행까지 각 행의 1열과 2열에 동일한 사진 배치
+     * =========================================================================
+     */
+    const PRINT_LAYOUT = {
+      width: 1200,
+      height: 1800,
+      stripWidth: 600,
+      marginX: 36,         // 각 스트립의 좌우 여백
+      marginTop: 46,       // 상단 여백
+      photoWidth: 528,     // 600 - (36 * 2)
+      photoHeight: 376,    // 4:3 근사 비율 (1.404:1)
+      rowGap: 22,          // 행 사이 간격
+      footerStartY: 1616   // 46 + (376 * 4) + (22 * 3) = 1616
+    };
+
+    const SHOOT_CONFIG = {
+      shotsPerRound: 6,    // 1회당 6장 촬영
+      countdownSec: 5      // 5초마다 자동 촬영
+    };
+
+    /**
+     * =========================================================================
+     * [3] 애플리케이션 전역 상태
+     * =========================================================================
+     */
+    const state = {
+      currentScreen: 'start',
+      round: 1,                  // 1차(6장) 또는 2차(추가 6장 -> 총 12장)
+      photos: [],                // 촬영된 사진 DataURL 배열 (최대 12장)
+      photoImages: [],           // 캔버스 고속 렌더링용 HTMLImageElement 캐시
+      selectedIndices: [],       // 선택된 사진 인덱스 배열 (최대 4개, 1행~4행 순서)
+      selectedFrameId: FRAMES[0].id,
+      selectedFilterId: FILTERS[0].id, // 선택된 사진 필터 ID
+      copies: 1,                 // 인쇄 매수 (1~10장)
+      soundEnabled: true,
+      stream: null,
+      timerInterval: null,
+      isCapturing: false,
+      overlayImageCache: {},     // 커스텀 PNG 프레임 이미지 캐시
+      lastPrintJpegDataUrl: null // QR 업로드 재시도용 최종 JPEG 데이터
+    };
+
+    /**
+     * =========================================================================
+     * [4] Web Audio API 효과음 유틸리티 (외부 오디오 파일 없이 동작)
+     * =========================================================================
+     */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playBeep(isFinalSecond = false) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isFinalSecond ? 1046.5 : 783.99, ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {
+        // 오디오 재생 실패 시 무시
+      }
+    }
+
+    function playShutterSound() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const bufferSize = ctx.sampleRate * 0.09;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.45, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {
+        // 오디오 재생 실패 시 무시
+      }
+    }
+
+    /**
+     * =========================================================================
+     * [5] 공통 UI 유틸리티 (화면 전환, 토스트 메시지, 이미지 로드)
+     * =========================================================================
+     */
+    function showScreen(screenName) {
+      document.querySelectorAll('.screen').forEach((el) => {
+        el.classList.add('hidden');
+      });
+      const target = document.getElementById(`screen-${screenName}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+      state.currentScreen = screenName;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorClass =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-900 text-white';
+
+      toast.className = `${colorClass} px-5 py-3 rounded-2xl shadow-xl text-sm font-bold text-center transition-all duration-300 opacity-0 translate-y-[-8px]`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-8px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function getFormattedDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}.${m}.${d}`;
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = (err) => reject(err);
+        img.src = src;
+      });
+    }
+
+    /**
+     * 구글 앱스크립트(Code.gs)에서 드라이브 프레임 이미지를 DataURL로 불러오는 래퍼
+     */
+    function fetchDriveImageDataUrl(fileId) {
+      return new Promise((resolve, reject) => {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          reject(new Error('Google Apps Script 환경이 아닙니다.'));
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((dataUrl) => {
+            if (dataUrl) resolve(dataUrl);
+            else reject(new Error('드라이브 이미지를 불러올 수 없습니다.'));
+          })
+          .withFailureHandler((err) => reject(err))
+          .getDriveImageAsDataUrl(fileId);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * [6] 카메라 제어 및 5초 타이머 자동 촬영 로직
+     * =========================================================================
+     */
+    function stopCamera() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.isCapturing = false;
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => track.stop());
+        state.stream = null;
+      }
+      const video = document.getElementById('camera-video');
+      if (video) {
+        video.srcObject = null;
+      }
+    }
+
+    function renderCameraProgressStrip(roundPhotos) {
+      const strip = document.getElementById('camera-progress-strip');
+      strip.innerHTML = '';
+      for (let i = 0; i < SHOOT_CONFIG.shotsPerRound; i++) {
+        const slot = document.createElement('div');
+        slot.className =
+          'aspect-[4/3] rounded-xl overflow-hidden border-2 flex items-center justify-center text-xs font-bold transition ' +
+          (roundPhotos[i]
+            ? 'border-rose-400 bg-slate-800'
+            : i === roundPhotos.length
+              ? 'border-white/70 bg-slate-800/80 text-white'
+              : 'border-slate-700 bg-slate-900 text-slate-600');
+
+        if (roundPhotos[i]) {
+          const img = document.createElement('img');
+          img.src = roundPhotos[i];
+          img.alt = `촬영 사진 ${i + 1}`;
+          img.className = 'w-full h-full object-cover';
+          slot.appendChild(img);
+        } else {
+          slot.textContent = `${i + 1}`;
+        }
+        strip.appendChild(slot);
+      }
+    }
+
+    async function startCameraSession(roundNumber) {
+      state.round = roundNumber;
+      showScreen('camera');
+
+      const badge = document.getElementById('camera-round-badge');
+      badge.textContent = roundNumber === 1 ? '1차 촬영 (6장)' : '2차 추가 촬영 (6장)';
+      document.getElementById('camera-shot-current').textContent = '1';
+      document.getElementById('camera-error-box').classList.add('hidden');
+      document.getElementById('countdown-overlay').classList.remove('hidden');
+
+      const roundPhotos = [];
+      renderCameraProgressStrip(roundPhotos);
+      renderCameraFilterBar();
+      applyFilterToVideo();
+
+      const video = document.getElementById('camera-video');
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('이 브라우저에서는 카메라 API를 지원하지 않습니다.');
+        }
+
+        // 갤럭시 탭 S9 FE+ / S5e 전면 카메라 최적화 요청
+        const constraints = {
+          video: {
+            facingMode: { ideal: 'user' },
+            width: { ideal: 1280 },
+            height: { ideal: 960 }
+          },
+          audio: false
+        };
+
+        state.stream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = state.stream;
+
+        await new Promise((resolve) => {
+          video.onloadedmetadata = () => {
+            video.play().then(resolve).catch(resolve);
+          };
+        });
+
+        runAutoShootLoop(roundPhotos);
+      } catch (err) {
+        console.error('카메라 접근 오류:', err);
+        document.getElementById('countdown-overlay').classList.add('hidden');
+        document.getElementById('camera-error-msg').textContent =
+          `카메라를 시작하지 못했습니다. (${err.message || '권한 거부됨'}) 태블릿 브라우저에서 script.google.com 의 카메라 권한을 허용해 주세요.`;
+        document.getElementById('camera-error-box').classList.remove('hidden');
+      }
+    }
+
+    function runAutoShootLoop(roundPhotos) {
+      state.isCapturing = true;
+      let shotIndex = 0;
+      let remaining = SHOOT_CONFIG.countdownSec;
+
+      const countdownEl = document.getElementById('countdown-number');
+      const shotCurrentEl = document.getElementById('camera-shot-current');
+
+      function updateCountdownUI(num) {
+        countdownEl.textContent = String(num);
+        countdownEl.classList.remove('animate-count');
+        void countdownEl.offsetWidth;
+        countdownEl.classList.add('animate-count');
+        playBeep(num === 1);
+      }
+
+      shotCurrentEl.textContent = '1';
+      updateCountdownUI(remaining);
+
+      state.timerInterval = setInterval(async () => {
+        if (!state.isCapturing) return;
+
+        remaining -= 1;
+
+        if (remaining > 0) {
+          updateCountdownUI(remaining);
+        } else {
+          // 5초 경과 -> 촬영 실행
+          const photoDataUrl = captureVideoFrame();
+          if (photoDataUrl) {
+            roundPhotos.push(photoDataUrl);
+            state.photos.push(photoDataUrl);
+            try {
+              const imgObj = await loadImage(photoDataUrl);
+              state.photoImages.push(imgObj);
+            } catch (e) {
+              console.error('이미지 캐시 로드 실패:', e);
+            }
+          }
+
+          triggerShutterEffect();
+          renderCameraProgressStrip(roundPhotos);
+          shotIndex += 1;
+
+          if (shotIndex >= SHOOT_CONFIG.shotsPerRound) {
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+            state.isCapturing = false;
+
+            setTimeout(() => {
+              stopCamera();
+              handleShootRoundComplete();
+            }, 550);
+          } else {
+            shotCurrentEl.textContent = String(shotIndex + 1);
+            remaining = SHOOT_CONFIG.countdownSec;
+            updateCountdownUI(remaining);
+          }
+        }
+      }, 1000);
+    }
+
+    function captureVideoFrame() {
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('capture-canvas');
+      if (!video || !video.videoWidth || !video.videoHeight) return null;
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      canvas.width = vw;
+      canvas.height = vh;
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.translate(vw, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, vw, vh);
+      ctx.restore();
+
+      return canvas.toDataURL('image/jpeg', 0.94);
+    }
+
+    function triggerShutterEffect() {
+      playShutterSound();
+      const flash = document.getElementById('shutter-flash');
+      flash.classList.remove('hidden', 'animate-flash');
+      void flash.offsetWidth;
+      flash.classList.add('animate-flash');
+      setTimeout(() => {
+        flash.classList.add('hidden');
+      }, 460);
+    }
+
+    async function generateDemoPhotosForRound() {
+      const palette = [
+        ['#FDA4AF', '#F43F5E', '😊'],
+        ['#93C5FD', '#3B82F6', '✌️'],
+        ['#FDE047', '#EAB308', '🥰'],
+        ['#C4B5FD', '#8B5CF6', '🤩'],
+        ['#6EE7B7', '#10B981', '💖'],
+        ['#FDBA74', '#F97316', '🎉']
+      ];
+      const baseIndex = state.photos.length;
+      const canvas = document.getElementById('capture-canvas');
+      canvas.width = 960;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+
+      for (let i = 0; i < SHOOT_CONFIG.shotsPerRound; i++) {
+        const [c1, c2, emoji] = palette[(baseIndex + i) % palette.length];
+        const grad = ctx.createLinearGradient(0, 0, 960, 720);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 960, 720);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.arc(480, 340, 210, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 140px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emoji, 480, 320);
+
+        ctx.font = 'bold 48px "Noto Sans KR", sans-serif';
+        ctx.fillText(`샘플 사진 #${baseIndex + i + 1}`, 480, 560);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        state.photos.push(dataUrl);
+        state.photoImages.push(await loadImage(dataUrl));
+      }
+
+      stopCamera();
+      handleShootRoundComplete();
+    }
+
+    function handleShootRoundComplete() {
+      if (state.round === 1) {
+        renderReviewScreen();
+        showScreen('review');
+      } else {
+        showToast('총 12장의 촬영이 완료되었습니다! 4장을 골라주세요.', 'success');
+        enterSelectScreen();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * [7] 1차 촬영 결과 확인 화면 (6장)
+     * =========================================================================
+     */
+    function renderReviewScreen() {
+      const grid = document.getElementById('review-grid');
+      grid.innerHTML = '';
+
+      state.photos.forEach((src, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 shadow-sm border border-slate-200';
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `촬영된 사진 ${idx + 1}`;
+        img.className = 'w-full h-full object-cover';
+
+        const badge = document.createElement('span');
+      badge.className = 'absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-black/60 text-white text-xs font-extrabold flex items-center justify-center backdrop-blur-sm';
+      badge.textContent = String(idx + 1);
+
+      // 현재 선택된 필터 미리보기 반영
+      img.style.filter = getCurrentFilter().css;
+
+      card.appendChild(img);
+      card.appendChild(badge);
+      grid.appendChild(card);
+    });
+  }
+
+    /**
+     * =========================================================================
+     * [7-1] 필터 제어 유틸리티 (카메라 화면 & 프레임 화면 공통 연동)
+     * =========================================================================
+     */
+    function getCurrentFilter() {
+      return FILTERS.find((f) => f.id === state.selectedFilterId) || FILTERS[0];
+    }
+
+    function applyFilterToVideo() {
+      const video = document.getElementById('camera-video');
+      if (video) {
+        video.style.filter = getCurrentFilter().css;
+      }
+    }
+
+    function renderCameraFilterBar() {
+      const bar = document.getElementById('camera-filter-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      FILTERS.forEach((filter) => {
+        const isActive = filter.id === state.selectedFilterId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0 ' +
+          (isActive
+            ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30'
+            : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+        btn.textContent = `${filter.emoji} ${filter.name}`;
+        btn.addEventListener('click', () => {
+          state.selectedFilterId = filter.id;
+          applyFilterToVideo();
+          renderCameraFilterBar();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderFrameFilterBar() {
+      const bar = document.getElementById('frame-filter-bar');
+      const nameBadge = document.getElementById('selected-filter-name');
+      if (!bar) return;
+
+      const current = getCurrentFilter();
+      if (nameBadge) nameBadge.textContent = `${current.emoji} ${current.name}`;
+
+      bar.innerHTML = '';
+      FILTERS.forEach((filter) => {
+        const isActive = filter.id === state.selectedFilterId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition active:scale-95 border ' +
+          (isActive
+            ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-rose-300 hover:bg-rose-50/50');
+        btn.textContent = `${filter.emoji} ${filter.name}`;
+        btn.addEventListener('click', () => {
+          state.selectedFilterId = filter.id;
+          renderFrameFilterBar();
+          renderFrameList();
+          updateFramePreview();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * [8] 4×6 인화지 캔버스 합성 엔진
+     * =========================================================================
+     */
+    function drawCoverImage(ctx, img, dx, dy, dWidth, dHeight) {
+      const imgRatio = img.width / img.height;
+      const boxRatio = dWidth / dHeight;
+      let sx = 0, sy = 0, sWidth = img.width, sHeight = img.height;
+
+      if (imgRatio > boxRatio) {
+        sWidth = img.height * boxRatio;
+        sx = (img.width - sWidth) / 2;
+      } else {
+        sHeight = img.width / boxRatio;
+        sy = (img.height - sHeight) / 2;
+      }
+
+      ctx.drawImage(img, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight);
+    }
+
+    function drawFramePattern(ctx, frame, width, height) {
+      ctx.save();
+      if (frame.pattern === 'dots') {
+        ctx.fillStyle = frame.borderColor;
+        for (let y = 20; y < height; y += 44) {
+          for (let x = 20; x < width; x += 44) {
+            ctx.beginPath();
+            ctx.arc(x + ((y / 44) % 2 ? 22 : 0), y, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (frame.pattern === 'grid') {
+        ctx.strokeStyle = frame.borderColor;
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= width; x += 40) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= height; y += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+      } else if (frame.pattern === 'check') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        const size = 48;
+        for (let y = 0; y < height; y += size) {
+          for (let x = 0; x < width; x += size) {
+            if (((x / size) + (y / size)) % 2 === 0) {
+              ctx.fillRect(x, y, size, size);
+            }
+          }
+        }
+      } else if (frame.pattern === 'stripe') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        for (let x = 0; x < width; x += 48) {
+          ctx.fillRect(x, 0, 20, height);
+        }
+      } else if (frame.pattern === 'stars') {
+        ctx.fillStyle = frame.borderColor;
+        ctx.font = '24px sans-serif';
+        for (let y = 40; y < height; y += 110) {
+          for (let x = 30; x < width; x += 110) {
+            ctx.fillText('✦', x + ((y / 110) % 2 ? 40 : 0), y);
+          }
+        }
+      } else if (frame.pattern === 'film') {
+        ctx.fillStyle = '#3F3F46';
+        const holeW = 14;
+        const holeH = 26;
+        for (let y = 26; y < height - 20; y += 52) {
+          ctx.fillRect(10, y, holeW, holeH);
+          ctx.fillRect(576, y, holeW, holeH);
+          ctx.fillRect(610, y, holeW, holeH);
+          ctx.fillRect(1176, y, holeW, holeH);
+        }
+      }
+      ctx.restore();
+    }
+
+    async function render4x6Canvas(canvasEl, frameId = state.selectedFrameId, scale = 0.5) {
+      const frame = FRAMES.find((f) => f.id === frameId) || FRAMES[0];
+      const W = Math.round(PRINT_LAYOUT.width * scale);
+      const H = Math.round(PRINT_LAYOUT.height * scale);
+
+      canvasEl.width = W;
+      canvasEl.height = H;
+
+      const ctx = canvasEl.getContext('2d');
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // 1. 프레임 배경 채우기
+      ctx.fillStyle = frame.bg;
+      ctx.fillRect(0, 0, PRINT_LAYOUT.width, PRINT_LAYOUT.height);
+
+      // 2. 프레임 배경 패턴 그리기
+      drawFramePattern(ctx, frame, PRINT_LAYOUT.width, PRINT_LAYOUT.height);
+
+      // 3. 1행 ~ 4행 사진 배치 (1열과 2열에 동일한 사진 배치 + 선택된 필터 적용)
+      const activeFilterCss = getCurrentFilter().css;
+      for (let row = 0; row < 4; row++) {
+        const y = PRINT_LAYOUT.marginTop + row * (PRINT_LAYOUT.photoHeight + PRINT_LAYOUT.rowGap);
+        const photoIdx = state.selectedIndices[row];
+        const img = photoIdx !== undefined ? state.photoImages[photoIdx] : null;
+
+        for (let col = 0; col < 2; col++) {
+          const x = col * PRINT_LAYOUT.stripWidth + PRINT_LAYOUT.marginX;
+
+          if (img) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, PRINT_LAYOUT.photoWidth, PRINT_LAYOUT.photoHeight);
+            ctx.clip();
+            ctx.filter = activeFilterCss;
+            drawCoverImage(ctx, img, x, y, PRINT_LAYOUT.photoWidth, PRINT_LAYOUT.photoHeight);
+            ctx.filter = 'none';
+            ctx.restore();
+          } else {
+            // 아직 선택되지 않은 빈 슬롯 안내
+            ctx.save();
+            ctx.fillStyle = frame.bg === '#111827' || frame.bg === '#18181B' ? '#1F2937' : '#F1F5F9';
+            ctx.fillRect(x, y, PRINT_LAYOUT.photoWidth, PRINT_LAYOUT.photoHeight);
+
+            ctx.strokeStyle = frame.borderColor || '#CBD5E1';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([12, 10]);
+            ctx.strokeRect(x + 2, y + 2, PRINT_LAYOUT.photoWidth - 4, PRINT_LAYOUT.photoHeight - 4);
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = 'bold 34px "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${row + 1}번 사진`, x + PRINT_LAYOUT.photoWidth / 2, y + PRINT_LAYOUT.photoHeight / 2);
+            ctx.restore();
+          }
+        }
+      }
+
+      // 4. 하단 학교 브랜딩 및 날짜 텍스트 (북원여자고등학교 제43회 졸업식 포함)
+      if (!frame.hideDefaultFooter) {
+        const todayStr = getFormattedDate();
+        for (let col = 0; col < 2; col++) {
+          const centerX = col * PRINT_LAYOUT.stripWidth + PRINT_LAYOUT.stripWidth / 2;
+
+          ctx.fillStyle = frame.textColor;
+          ctx.font = '900 28px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(frame.footerTitle || '북원여자고등학교 제43회 졸업식', centerX, PRINT_LAYOUT.footerStartY + 54);
+
+          ctx.fillStyle = frame.subTextColor;
+          ctx.font = '600 18px "Inter", "Noto Sans KR", sans-serif';
+          ctx.fillText(frame.footerSub || "BUKWON GIRLS' HIGH SCHOOL", centerX, PRINT_LAYOUT.footerStartY + 98);
+
+          ctx.fillStyle = frame.accentColor;
+          ctx.font = '700 17px "Inter", sans-serif';
+          ctx.fillText(todayStr, centerX, PRINT_LAYOUT.footerStartY + 134);
+        }
+      }
+
+      // 5. 커스텀 투명 PNG 오버레이 프레임 합성 (구글 드라이브 ID 또는 직접 URL 지원)
+      const cacheKey = frame.driveFileId || frame.overlayImageSrc;
+      if (cacheKey) {
+        try {
+          if (!state.overlayImageCache[cacheKey]) {
+            const imgSrc = frame.driveFileId
+              ? await fetchDriveImageDataUrl(frame.driveFileId)
+              : frame.overlayImageSrc;
+            state.overlayImageCache[cacheKey] = await loadImage(imgSrc);
+          }
+          ctx.drawImage(
+            state.overlayImageCache[cacheKey],
+            0,
+            0,
+            PRINT_LAYOUT.width,
+            PRINT_LAYOUT.height
+          );
+        } catch (err) {
+          console.warn('커스텀 프레임 PNG 로드 실패:', cacheKey, err);
+        }
+      }
+
+      // 6. 가운데 재단선 가이드
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(PRINT_LAYOUT.stripWidth, 0);
+      ctx.lineTo(PRINT_LAYOUT.stripWidth, PRINT_LAYOUT.height);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * [9] 사진 고르기 화면 로직 (6장 또는 12장 중 4장 선택)
+     * =========================================================================
+     */
+    function enterSelectScreen() {
+      showScreen('select');
+      renderSelectPhotoGrid();
+      updateSelectControls();
+      render4x6Canvas(document.getElementById('select-preview-canvas'), state.selectedFrameId, 0.5);
+    }
+
+    function renderSelectPhotoGrid() {
+      const grid = document.getElementById('select-photo-grid');
+      grid.innerHTML = '';
+
+      state.photos.forEach((src, idx) => {
+        const orderIndex = state.selectedIndices.indexOf(idx);
+        const isSelected = orderIndex !== -1;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'relative aspect-[4/3] rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
+          (isSelected
+            ? 'ring-4 ring-rose-500 scale-[0.97] shadow-md'
+            : 'ring-1 ring-slate-200 hover:ring-2 hover:ring-rose-300 active:scale-95');
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `사진 ${idx + 1}`;
+        img.className = 'w-full h-full object-cover';
+        img.style.filter = getCurrentFilter().css;
+        btn.appendChild(img);
+
+        const numTag = document.createElement('span');
+        numTag.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/55 text-white text-xs font-bold backdrop-blur-sm';
+        numTag.textContent = `#${idx + 1}`;
+        btn.appendChild(numTag);
+
+        if (isSelected) {
+          const overlay = document.createElement('div');
+          overlay.className = 'absolute inset-0 bg-rose-500/15 pointer-events-none';
+          btn.appendChild(overlay);
+
+          const orderBadge = document.createElement('span');
+          orderBadge.className =
+            'absolute top-2 right-2 w-8 h-8 rounded-full bg-rose-500 text-white text-sm font-black shadow-md flex items-center justify-center';
+          orderBadge.textContent = String(orderIndex + 1);
+          btn.appendChild(orderBadge);
+        }
+
+        btn.addEventListener('click', () => togglePhotoSelection(idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function togglePhotoSelection(photoIdx) {
+      const existingPos = state.selectedIndices.indexOf(photoIdx);
+      if (existingPos !== -1) {
+        state.selectedIndices.splice(existingPos, 1);
+      } else {
+        if (state.selectedIndices.length >= 4) {
+          showToast('이미 4장을 모두 골랐어요! 다른 사진을 선택하려면 기존 사진을 해제해 주세요.');
+          return;
+        }
+        state.selectedIndices.push(photoIdx);
+      }
+
+      renderSelectPhotoGrid();
+      updateSelectControls();
+      render4x6Canvas(document.getElementById('select-preview-canvas'), state.selectedFrameId, 0.5);
+    }
+
+    function updateSelectControls() {
+      const count = state.selectedIndices.length;
+      document.getElementById('select-count-badge').textContent = `${count} / 4 선택됨`;
+
+      const nextBtn = document.getElementById('btn-go-frame');
+      if (count === 4) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = '프레임 고르기 →';
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.textContent = `프레임 고르기 (${count}/4)`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * [10] 프레임 고르기 화면 로직
+     * =========================================================================
+     */
+    function enterFrameScreen() {
+      showScreen('frame');
+      document.getElementById('frame-total-count').textContent = `총 ${FRAMES.length}개`;
+      renderFrameFilterBar();
+      renderFrameList();
+      updateFramePreview();
+    }
+
+    function renderFrameList() {
+      const grid = document.getElementById('frame-list-grid');
+      grid.innerHTML = '';
+
+      FRAMES.forEach((frame) => {
+        const isActive = frame.id === state.selectedFrameId;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'flex flex-col items-center p-2.5 rounded-2xl border-2 transition-all duration-150 active:scale-95 ' +
+          (isActive
+            ? 'border-rose-500 bg-rose-50/70 shadow-md'
+            : 'border-slate-200 bg-white hover:border-rose-300');
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'w-full aspect-[2/3] rounded-lg overflow-hidden border border-slate-200 shadow-sm mb-2 bg-slate-100';
+
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.className = 'w-full h-full block';
+        thumbWrap.appendChild(thumbCanvas);
+        card.appendChild(thumbWrap);
+
+        const label = document.createElement('span');
+        label.className =
+          'text-xs sm:text-sm font-bold truncate w-full text-center ' +
+          (isActive ? 'text-rose-600' : 'text-slate-700');
+        label.textContent = frame.name;
+        card.appendChild(label);
+
+        card.addEventListener('click', () => {
+          state.selectedFrameId = frame.id;
+          renderFrameList();
+          updateFramePreview();
+        });
+
+        grid.appendChild(card);
+        render4x6Canvas(thumbCanvas, frame.id, 0.22);
+      });
+    }
+
+    function updateFramePreview() {
+      const currentFrame = FRAMES.find((f) => f.id === state.selectedFrameId) || FRAMES[0];
+      document.getElementById('selected-frame-name').textContent = currentFrame.name;
+      render4x6Canvas(document.getElementById('frame-preview-canvas'), state.selectedFrameId, 0.55);
+    }
+
+    /**
+     * =========================================================================
+     * [11] 인쇄 장수 선택 및 실제 4×6 프린터 출력 로직 (CP1500 + RP-108)
+     * =========================================================================
+     */
+    function enterPrintScreen() {
+      showScreen('print');
+      updateCopiesUI();
+      render4x6Canvas(document.getElementById('print-preview-canvas'), state.selectedFrameId, 0.55);
+    }
+
+    function updateCopiesUI() {
+      document.getElementById('print-copies-value').textContent = String(state.copies);
+      document.getElementById('print-strips-hint').textContent = `인생네컷 총 ${state.copies * 2}줄 출력`;
+    }
+
+    async function executePrint() {
+      const overlay = document.getElementById('printing-overlay');
+      const desc = document.getElementById('printing-status-desc');
+      desc.innerHTML = `연결된 프린터(캐논 셀피 CP1500)로<br />총 <strong>${state.copies}장</strong>을 출력하고 있습니다. 잠시만 기다려 주세요.`;
+      overlay.classList.remove('hidden');
+
+      try {
+        // 1. 300 DPI 원본 해상도(1200×1800)로 최종 4×6 이미지 생성
+        const hiResCanvas = document.createElement('canvas');
+        await render4x6Canvas(hiResCanvas, state.selectedFrameId, 1.0);
+        const finalDataUrl = hiResCanvas.toDataURL('image/png');
+
+        // QR 공유용 경량 JPEG(약 300~500KB) 생성 후 비동기 업로드 시작 (인쇄 대기 없이 병렬 실행)
+        state.lastPrintJpegDataUrl = hiResCanvas.toDataURL('image/jpeg', 0.86);
+        uploadPhotoAndRenderQR(state.lastPrintJpegDataUrl);
+
+        // 2. 선택한 인쇄 장수(copies)만큼 4×6 인쇄 페이지 DOM 생성
+        const printArea = document.getElementById('print-area');
+        printArea.innerHTML = '';
+
+        const imageLoadPromises = [];
+        for (let i = 0; i < state.copies; i++) {
+          const page = document.createElement('div');
+          page.className = 'print-page';
+
+          const img = document.createElement('img');
+          img.alt = `북원여고 인생네컷 인쇄용 (${i + 1}/${state.copies})`;
+          const loadPromise = new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+          });
+          img.src = finalDataUrl;
+
+          page.appendChild(img);
+          printArea.appendChild(page);
+          imageLoadPromises.push(loadPromise);
+        }
+
+        await Promise.all(imageLoadPromises);
+
+        // 3. 브라우저 인쇄 다이얼로그 호출
+        setTimeout(() => {
+          window.print();
+        }, 300);
+      } catch (err) {
+        console.error('인쇄 준비 오류:', err);
+        overlay.classList.add('hidden');
+        showToast('인쇄 이미지를 생성하는 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    /**
+     * 최종 완성된 4×6 사진을 구글 드라이브(Code.gs)로 업로드하고 QR 코드를 렌더링
+     */
+    async function uploadPhotoAndRenderQR(jpegDataUrl) {
+      const qrBox = document.getElementById('qr-code-box');
+      const qrStatus = document.getElementById('qr-status-text');
+      const retryBtn = document.getElementById('btn-retry-qr');
+
+      retryBtn.classList.add('hidden');
+
+      if (!GAS_UPLOAD_URL || !GAS_UPLOAD_URL.trim()) {
+        qrBox.innerHTML = '<span class="text-xs text-slate-400 font-semibold text-center px-2">QR 업로드 URL<br/>미설정</span>';
+        qrStatus.textContent = '코드 상단의 GAS_UPLOAD_URL에 구글 앱스크립트 주소를 입력하면 QR 공유가 활성화됩니다.';
+        return;
+      }
+
+      qrBox.innerHTML = '<span class="text-xs text-rose-500 font-bold animate-pulse">업로드 중...</span>';
+      qrStatus.textContent = '사진을 구글 드라이브에 올리고 QR을 만드는 중입니다...';
+
+      try {
+        const timestamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
+        const filename = `북원여고_제43회졸업식_${timestamp}.jpg`;
+
+        // text/plain 으로 전송하여 브라우저 CORS preflight(OPTIONS) 우회
+        const response = await fetch(GAS_UPLOAD_URL.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            image: jpegDataUrl,
+            filename: filename
+          })
+        });
+
+        const result = await response.json();
+        if (result && result.status === 'ok' && result.url) {
+          qrBox.innerHTML = '';
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(qrBox, {
+              text: result.url,
+              width: 156,
+              height: 156,
+              colorDark: '#0F172A',
+              colorLight: '#FFFFFF',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+            qrStatus.textContent = '스마트폰 카메라로 QR 코드를 스캔하면 사진을 저장할 수 있어요!';
+          } else {
+            qrBox.innerHTML = `<a href="${result.url}" target="_blank" class="text-xs text-rose-600 underline font-bold">사진 다운로드 링크</a>`;
+            qrStatus.textContent = 'QR 라이브러리를 불러오지 못해 링크로 표시합니다.';
+          }
+        } else {
+          throw new Error((result && result.message) || '업로드 응답 오류');
+        }
+      } catch (err) {
+        console.error('QR 업로드 실패:', err);
+        qrBox.innerHTML = '<span class="text-xs text-rose-500 font-bold text-center">업로드 실패</span>';
+        qrStatus.textContent = '인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * 고화질 4×6 완성본 PNG 직접 다운로드 (백업/모바일 저장용)
+     */
+    async function downloadFinalPng() {
+      try {
+        const hiResCanvas = document.createElement('canvas');
+        await render4x6Canvas(hiResCanvas, state.selectedFrameId, 1.0);
+        const link = document.createElement('a');
+        link.download = `북원여고_제43회졸업식_${getFormattedDate().replace(/\./g, '')}.png`;
+        link.href = hiResCanvas.toDataURL('image/png');
+        link.click();
+        showToast('4×6 고화질 이미지가 저장되었습니다!', 'success');
+      } catch (err) {
+        showToast('이미지 저장에 실패했습니다.', 'error');
+      }
+    }
+
+    function resetToStart() {
+      stopCamera();
+      state.round = 1;
+      state.photos = [];
+      state.photoImages = [];
+      state.selectedIndices = [];
+      state.selectedFrameId = FRAMES[0].id;
+      state.selectedFilterId = FILTERS[0].id;
+      state.copies = 1;
+      state.lastPrintJpegDataUrl = null;
+      document.getElementById('print-area').innerHTML = '';
+      document.getElementById('printing-overlay').classList.add('hidden');
+      showScreen('start');
+    }
+
+    /**
+     * =========================================================================
+     * [12] 이벤트 리스너 바인딩
+     * =========================================================================
+     */
+    function initEventListeners() {
+      document.getElementById('btn-start-shoot').addEventListener('click', () => {
+        getAudioContext();
+        state.photos = [];
+        state.photoImages = [];
+        state.selectedIndices = [];
+        startCameraSession(1);
+      });
+
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        showToast(state.soundEnabled ? '효과음이 켜졌습니다.' : '효과음이 꺼졌습니다.');
+      });
+
+      document.getElementById('btn-cancel-camera').addEventListener('click', () => {
+        resetToStart();
+      });
+
+      document.getElementById('btn-retry-camera').addEventListener('click', () => {
+        startCameraSession(state.round);
+      });
+
+      document.getElementById('btn-demo-capture').addEventListener('click', () => {
+        generateDemoPhotosForRound();
+      });
+
+      document.getElementById('btn-reshoot').addEventListener('click', () => {
+        startCameraSession(2);
+      });
+
+      document.getElementById('btn-go-select').addEventListener('click', () => {
+        enterSelectScreen();
+      });
+
+      document.getElementById('btn-clear-selection').addEventListener('click', () => {
+        state.selectedIndices = [];
+        renderSelectPhotoGrid();
+        updateSelectControls();
+        render4x6Canvas(document.getElementById('select-preview-canvas'), state.selectedFrameId, 0.5);
+      });
+
+      document.getElementById('btn-go-frame').addEventListener('click', () => {
+        if (state.selectedIndices.length === 4) {
+          enterFrameScreen();
+        }
+      });
+
+      document.getElementById('btn-back-to-select').addEventListener('click', () => {
+        enterSelectScreen();
+      });
+
+      document.getElementById('btn-go-print').addEventListener('click', () => {
+        enterPrintScreen();
+      });
+
+      document.getElementById('btn-copies-minus').addEventListener('click', () => {
+        if (state.copies > 1) {
+          state.copies -= 1;
+          updateCopiesUI();
+        }
+      });
+
+      document.getElementById('btn-copies-plus').addEventListener('click', () => {
+        if (state.copies < 10) {
+          state.copies += 1;
+          updateCopiesUI();
+        } else {
+          showToast('한 번에 최대 10장까지 인쇄할 수 있습니다.');
+        }
+      });
+
+      document.getElementById('btn-start-print').addEventListener('click', () => {
+        executePrint();
+      });
+
+      document.getElementById('btn-back-to-frame').addEventListener('click', () => {
+        enterFrameScreen();
+      });
+
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        downloadFinalPng();
+      });
+
+      document.getElementById('btn-finish-home').addEventListener('click', () => {
+        resetToStart();
+      });
+
+      document.getElementById('btn-close-printing-overlay').addEventListener('click', () => {
+        document.getElementById('printing-overlay').classList.add('hidden');
+      });
+
+      document.getElementById('btn-retry-qr').addEventListener('click', () => {
+        if (state.lastPrintJpegDataUrl) {
+          uploadPhotoAndRenderQR(state.lastPrintJpegDataUrl);
+        }
+      });
+
+      window.addEventListener('afterprint', () => {
+        const desc = document.getElementById('printing-status-desc');
+        if (desc) {
+          desc.innerHTML = '인쇄 요청이 프린터로 전송되었습니다!<br />출력이 완료되면 아래 버튼을 눌러 처음으로 돌아가 주세요.';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEventListeners();
+      showScreen('start');
+    });
+  </script>
+</body>
+</html>
