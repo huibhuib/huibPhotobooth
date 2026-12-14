@@ -104,8 +104,9 @@
 
     @media print {
       html, body {
-        width: 4in;
-        height: 6in;
+        width: 4in !important;
+        height: auto !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         overflow: visible !important;
@@ -128,13 +129,15 @@
         padding: 0 !important;
       }
 
-      /* 인쇄 매수만큼 생성되는 4x6 페이지 */
+      /* 인쇄 매수만큼 생성되는 4x6 페이지 (픽셀 반올림 공백 페이지 방지를 위해 5.98in 적용) */
       .print-page {
         width: 4in;
-        height: 6in;
+        height: 5.98in;
         margin: 0;
         padding: 0;
         overflow: hidden;
+        break-inside: avoid;
+        page-break-inside: avoid;
         page-break-after: always;
         break-after: page;
         display: flex;
@@ -149,7 +152,7 @@
 
       .print-page img {
         width: 4in;
-        height: 6in;
+        height: 5.98in;
         object-fit: fill;
         display: block;
       }
@@ -171,10 +174,10 @@
       <button
         id="btn-fullscreen"
         type="button"
-        class="absolute top-4 right-4 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white border border-slate-200 text-slate-600 text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+        class="js-fullscreen-btn absolute top-4 right-4 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white border border-slate-200 text-slate-600 text-xs font-bold shadow-sm transition flex items-center gap-1.5"
       >
         <span>⛶</span>
-        <span id="fullscreen-label">전체화면</span>
+        <span id="fullscreen-label" class="js-fullscreen-label">전체화면</span>
       </button>
 
       <div class="w-full max-w-md flex flex-col items-center text-center gap-10">
@@ -230,9 +233,16 @@
             <span class="hidden sm:inline">효과음</span>
           </button>
           <button
+            type="button"
+            class="js-fullscreen-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1"
+          >
+            <span>⛶</span>
+            <span class="js-fullscreen-label">전체화면</span>
+          </button>
+          <button
             id="btn-cancel-camera"
             type="button"
-            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition"
+            class="js-home-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition"
           >
             처음으로
           </button>
@@ -318,16 +328,34 @@
          3. 1차 촬영 결과 확인 화면 (6장 확인 후 다시찍기 / 사진 고르기 선택)
          =================================================================== -->
     <section id="screen-review" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-6xl w-full mx-auto overflow-hidden">
-      <header class="text-center shrink-0 mb-3">
-        <span class="inline-block px-3 py-0.5 rounded-full bg-rose-100 text-rose-600 text-xs font-bold mb-1">
-          1차 촬영 완료 (총 6장)
-        </span>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-          촬영된 6장의 사진을 확인해 주세요
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-          마음에 들지 않으면 6장을 추가로 더 찍거나, 바로 사진 고르기로 넘어갈 수 있어요.
-        </p>
+      <header class="shrink-0 flex items-start justify-between gap-2 mb-3">
+        <div class="w-36 hidden sm:block"></div>
+        <div class="text-center flex-1 min-w-0">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-rose-100 text-rose-600 text-xs font-bold mb-1">
+            1차 촬영 완료 (총 6장)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            촬영된 6장의 사진을 확인해 주세요
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            마음에 들지 않으면 6장을 추가로 더 찍거나, 바로 사진 고르기로 넘어갈 수 있어요.
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-1.5">
+          <button
+            type="button"
+            class="js-fullscreen-btn px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-sm transition flex items-center gap-1"
+          >
+            <span>⛶</span>
+            <span class="js-fullscreen-label">전체화면</span>
+          </button>
+          <button
+            type="button"
+            class="js-home-btn px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+          >
+            처음으로
+          </button>
+        </div>
       </header>
 
       <!-- 촬영된 6장 그리드 (3열×2행 고정으로 한 화면에 꽉 맞춤) -->
@@ -361,28 +389,40 @@
          4. 사진 고르기 화면 (6장 또는 12장 중 4장 선택 + 실시간 4×6 프레임 배치)
          =================================================================== -->
     <section id="screen-select" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto overflow-hidden">
-      <!-- 상단 헤더 -->
-      <header class="shrink-0 flex items-center justify-between gap-2 mb-3">
-        <div class="min-w-0">
-          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 truncate">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
             프레임에 넣을 사진 4장을 골라주세요
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 truncate">
-            사진을 누르면 1행부터 1열·2열에 똑같이 배치됩니다. (다시 누르면 해제)
+          <p class="text-xs sm:text-sm text-slate-500">
+            사진을 누르면 1행부터 순서대로 1열·2열에 똑같이 배치됩니다. (다시 누르면 해제)
           </p>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             id="btn-clear-selection"
             type="button"
-            class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition"
+            class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition"
           >
             초기화
           </button>
-          <span id="select-count-badge" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-600 text-xs sm:text-sm font-extrabold">
+          <span id="select-count-badge" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-600 text-xs sm:text-sm font-extrabold">
             0 / 4 선택됨
           </span>
+          <button
+            type="button"
+            class="js-fullscreen-btn px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-sm transition flex items-center gap-1"
+          >
+            <span>⛶</span>
+            <span class="js-fullscreen-label">전체화면</span>
+          </button>
+          <button
+            type="button"
+            class="js-home-btn px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+          >
+            처음으로
+          </button>
         </div>
       </header>
 
@@ -423,27 +463,41 @@
     </section>
 
     <!-- ===================================================================
-         5. 필터 고르기 화면 (분리된 페이지 — 고른 사진 기반 필터 예시 + 확정 버튼)
+         5. 필터 고르기 화면 (고른 사진에 필터별 예시 사진 표시 + 확정 버튼)
          =================================================================== -->
     <section id="screen-filter" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto overflow-hidden">
-      <!-- 상단 헤더 -->
-      <header class="shrink-0 flex items-center justify-between gap-2 mb-3">
-        <div class="min-w-0">
-          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 truncate">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
             사진 필터를 골라주세요
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 truncate">
-            내가 고른 사진에 적용된 예시를 보고 원하는 필터를 선택한 뒤 확정해 주세요.
+          <p class="text-xs sm:text-sm text-slate-500">
+            고른 사진의 필터별 예시를 확인한 뒤, 마음에 드는 필터를 선택해 확정해 주세요.
           </p>
         </div>
 
-        <button
-          id="btn-back-to-select"
-          type="button"
-          class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition"
-        >
-          ← 사진 다시 고르기
-        </button>
+        <div class="shrink-0 flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="btn-back-to-select"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition"
+          >
+            ← 사진 다시 고르기
+          </button>
+          <button
+            type="button"
+            class="js-fullscreen-btn px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-sm transition flex items-center gap-1"
+          >
+            <span>⛶</span>
+            <span class="js-fullscreen-label">전체화면</span>
+          </button>
+          <button
+            type="button"
+            class="js-home-btn px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+          >
+            처음으로
+          </button>
+        </div>
       </header>
 
       <!-- 메인 콘텐츠: 좌측 필터 예시 사진 그리드 + 우측 4×6 미리보기 및 확정 버튼 -->
@@ -487,27 +541,41 @@
     </section>
 
     <!-- ===================================================================
-         6. 프레임 고르기 화면 (분리된 페이지 — 모든 프레임 한 화면에 꽉 맞춤)
+         6. 프레임 고르기 화면 (필터 선택과 분리된 전용 페이지)
          =================================================================== -->
     <section id="screen-frame" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto overflow-hidden">
-      <!-- 상단 헤더 -->
-      <header class="shrink-0 flex items-center justify-between gap-2 mb-3">
-        <div class="min-w-0">
-          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 truncate">
+      <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
             마음에 드는 프레임을 골라주세요
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 truncate">
+          <p class="text-xs sm:text-sm text-slate-500">
             프레임을 선택하면 오른쪽 4×6 인화지 미리보기에 즉시 적용됩니다.
           </p>
         </div>
 
-        <button
-          id="btn-back-to-filter"
-          type="button"
-          class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition"
-        >
-          ← 필터 다시 고르기
-        </button>
+        <div class="shrink-0 flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="btn-back-to-filter"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition"
+          >
+            ← 필터 다시 고르기
+          </button>
+          <button
+            type="button"
+            class="js-fullscreen-btn px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-sm transition flex items-center gap-1"
+          >
+            <span>⛶</span>
+            <span class="js-fullscreen-label">전체화면</span>
+          </button>
+          <button
+            type="button"
+            class="js-home-btn px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+          >
+            처음으로
+          </button>
+        </div>
       </header>
 
       <!-- 메인 콘텐츠: 좌측 프레임 리스트 + 우측 4×6 미리보기 (한 화면 고정) -->
@@ -553,92 +621,110 @@
     <!-- ===================================================================
          7. 인쇄 장수 선택 및 인쇄 화면 (Print Screen)
          =================================================================== -->
-    <section id="screen-print" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-5xl w-full mx-auto justify-center overflow-hidden">
-      <div class="h-full max-h-[680px] bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 items-center overflow-hidden">
-        <!-- 최종 4×6 완성본 미리보기 -->
-        <div class="h-full min-h-0 flex flex-col items-center justify-center gap-2">
-          <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-            <div class="h-full max-w-full aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
-              <canvas id="print-preview-canvas" class="w-full h-full block"></canvas>
-            </div>
-          </div>
-          <span class="shrink-0 text-xs text-slate-400 font-medium">
-            캐논 셀피 CP1500 · RP-108 (4×6인치 / 2줄 컷)
-          </span>
-        </div>
+    <section id="screen-print" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-5xl w-full mx-auto overflow-hidden">
+      <header class="shrink-0 w-full flex items-center justify-end gap-1.5 sm:gap-2 mb-2.5">
+        <button
+          type="button"
+          class="js-fullscreen-btn px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-sm transition flex items-center gap-1"
+        >
+          <span>⛶</span>
+          <span class="js-fullscreen-label">전체화면</span>
+        </button>
+        <button
+          type="button"
+          class="js-home-btn px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+        >
+          처음으로
+        </button>
+      </header>
 
-        <!-- 인쇄 매수 설정 및 실행 컨트롤 -->
-        <div class="flex flex-col gap-4 sm:gap-5">
-          <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold mb-1.5">
-              마지막 단계
+      <div class="flex-1 min-h-0 w-full flex items-center justify-center">
+        <div class="w-full h-full max-h-[650px] bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 items-center overflow-hidden">
+          <!-- 최종 4×6 완성본 미리보기 -->
+          <div class="h-full min-h-0 flex flex-col items-center justify-center gap-2">
+            <div class="flex-1 min-h-0 w-full flex items-center justify-center">
+              <div class="h-full max-w-full aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
+                <canvas id="print-preview-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+            <span class="shrink-0 text-xs text-slate-400 font-medium">
+              캐논 셀피 CP1500 · RP-108 (4×6인치 / 2줄 컷)
             </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-              인쇄 장수를 선택해 주세요
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              인화지 1장을 출력하면 가운데를 잘라 2줄(2명)로 나눠 가질 수 있어요.
-            </p>
           </div>
 
-          <!-- 장수 스테퍼 -->
-          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
-            <button
-              id="btn-copies-minus"
-              type="button"
-              class="w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-slate-700 shadow-sm transition flex items-center justify-center"
-              aria-label="인쇄 장수 줄이기"
-            >
-              −
-            </button>
-
-            <div class="text-center">
-              <div class="text-4xl font-black text-slate-900">
-                <span id="print-copies-value">1</span><span class="text-xl font-bold text-slate-500 ml-1">장</span>
-              </div>
-              <div id="print-strips-hint" class="text-xs font-semibold text-rose-500 mt-1">
-                인생네컷 총 2줄 출력
-              </div>
+          <!-- 인쇄 매수 설정 및 실행 컨트롤 -->
+          <div class="flex flex-col justify-center gap-4 sm:gap-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold mb-1.5">
+                마지막 단계
+              </span>
+              <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900">
+                인쇄 장수를 선택해 주세요
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                인화지 1장을 출력하면 가운데를 잘라 2줄(2명)로 나눠 가질 수 있어요.
+              </p>
             </div>
 
-            <button
-              id="btn-copies-plus"
-              type="button"
-              class="w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-slate-700 shadow-sm transition flex items-center justify-center"
-              aria-label="인쇄 장수 늘리기"
-            >
-              +
-            </button>
-          </div>
-
-          <!-- 인쇄 실행 버튼 -->
-          <div class="flex flex-col gap-2.5">
-            <button
-              id="btn-start-print"
-              type="button"
-              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] text-white text-lg sm:text-xl font-extrabold shadow-xl shadow-rose-200 transition flex items-center justify-center gap-2.5"
-            >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
-              </svg>
-              <span>인쇄하기</span>
-            </button>
-
-            <div class="grid grid-cols-2 gap-2.5">
+            <!-- 장수 스테퍼 -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
               <button
-                id="btn-back-to-frame"
+                id="btn-copies-minus"
                 type="button"
-                class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+                class="w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-slate-700 shadow-sm transition flex items-center justify-center"
+                aria-label="인쇄 장수 줄이기"
               >
-                ← 프레임 다시 고르기
+                −
               </button>
+
+              <div class="text-center">
+                <div class="text-4xl font-black text-slate-900">
+                  <span id="print-copies-value">1</span><span class="text-xl font-bold text-slate-500 ml-1">장</span>
+                </div>
+                <div id="print-strips-hint" class="text-xs font-semibold text-rose-500 mt-1">
+                  인생네컷 총 2줄 출력
+                </div>
+              </div>
+
               <button
-                id="btn-download-png"
+                id="btn-copies-plus"
                 type="button"
-                class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+                class="w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-slate-700 shadow-sm transition flex items-center justify-center"
+                aria-label="인쇄 장수 늘리기"
               >
-                이미지 저장 (PNG)
+                +
               </button>
+            </div>
+
+            <!-- 인쇄 실행 버튼 -->
+            <div class="flex flex-col gap-2.5">
+              <button
+                id="btn-start-print"
+                type="button"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] text-white text-lg sm:text-xl font-extrabold shadow-xl shadow-rose-200 transition flex items-center justify-center gap-2.5"
+              >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                </svg>
+                <span>인쇄하기</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  id="btn-back-to-frame"
+                  type="button"
+                  class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+                >
+                  ← 프레임 다시 고르기
+                </button>
+                <button
+                  id="btn-download-png"
+                  type="button"
+                  class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+                >
+                  이미지 저장 (PNG)
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -647,7 +733,7 @@
   </div>
 
   <!-- =====================================================================
-       인쇄 중 오버레이 ("인쇄 중입니다" + QR 사진 다운로드 공유)
+       인쇄 중 오버레이 ("인쇄 중입니다" + 30초 자동 복귀 + QR 사진 다운로드 공유)
        ===================================================================== -->
   <div id="printing-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
@@ -727,11 +813,7 @@
   <script>
     /**
      * =========================================================================
-     * [0] QR 사진 공유용 Google Apps Script 웹 앱 주소 설정
-     * -------------------------------------------------------------------------
-     * 구글 앱스크립트(Code.gs)를 웹 앱으로 배포(액세스 권한: 모든 사용자)한 뒤
-     * 발급받은 '/exec' 주소를 아래 따옴표 안에 붙여넣어 주세요.
-     * 예: const GAS_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+     * [0] QR 사진 공유용 Google Apps Script 웹 앱 주소 설정 (고정)
      * =========================================================================
      */
     const GAS_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzahQL5_5hAszRVae8mQi9XOnaprt8b7kWwTjeWwLWAeCLiVODs6mTjYK7r1qfLsdo-fA/exec';
@@ -754,17 +836,6 @@
     /**
      * =========================================================================
      * [2] 프레임 설정 목록 (FRAMES)
-     * -------------------------------------------------------------------------
-     * 추후 새로운 프레임을 추가할 때는 아래 FRAMES 배열에 객체를 추가하면 됩니다!
-     * 직접 디자인한 투명 PNG(1200×1800px) 추가 예시:
-     *   {
-     *     id: 'custom-grad-1',
-     *     name: '졸업 특별 프레임',
-     *     bg: '#FFFFFF',
-     *     textColor: '#0F172A',
-     *     overlayImageSrc: './frames/grad_frame.png',
-     *     hideDefaultFooter: true
-     *   }
      * =========================================================================
      */
     const FRAMES = [
@@ -885,26 +956,23 @@
     /**
      * =========================================================================
      * [3] 4×6 인화지 캔버스 레이아웃 상수 (300 DPI 기준: 1200 × 1800 px)
-     * - 좌측 스트립(1열): X = 0 ~ 600
-     * - 우측 스트립(2열): X = 600 ~ 1200
-     * - 1행~4행까지 각 행의 1열과 2열에 동일한 사진 배치
      * =========================================================================
      */
     const PRINT_LAYOUT = {
       width: 1200,
       height: 1800,
       stripWidth: 600,
-      marginX: 36,         // 각 스트립의 좌우 여백
-      marginTop: 46,       // 상단 여백
-      photoWidth: 528,     // 600 - (36 * 2)
-      photoHeight: 376,    // 4:3 근사 비율
-      rowGap: 22,          // 행 사이 간격
-      footerStartY: 1616   // 하단 로고 영역 시작 Y좌표
+      marginX: 36,
+      marginTop: 46,
+      photoWidth: 528,
+      photoHeight: 376,
+      rowGap: 22,
+      footerStartY: 1616
     };
 
     const SHOOT_CONFIG = {
-      shotsPerRound: 6,    // 1회당 6장 촬영
-      countdownSec: 5      // 5초마다 자동 촬영
+      shotsPerRound: 6,
+      countdownSec: 5
     };
 
     /**
@@ -915,9 +983,9 @@
     const state = {
       currentScreen: 'start',
       round: 1,
-      photos: [],                // 촬영된 원본 사진 DataURL 배열 (최대 12장)
-      photoImages: [],           // 캔버스 고속 렌더링용 HTMLImageElement 캐시
-      selectedIndices: [],       // 선택된 사진 인덱스 배열 (최대 4개, 1행~4행 순서)
+      photos: [],
+      photoImages: [],
+      selectedIndices: [],
       selectedFilterId: FILTERS[0].id,
       selectedFrameId: FRAMES[0].id,
       copies: 1,
@@ -931,7 +999,7 @@
 
     /**
      * =========================================================================
-     * [5] Web Audio API 효과음 유틸리티 (외부 오디오 파일 없이 동작)
+     * [5] Web Audio API 효과음 유틸리티
      * =========================================================================
      */
     let audioCtx = null;
@@ -1037,7 +1105,6 @@
     }
 
     function getFormattedDate() {
-      // 모든 프레임 하단 날짜를 제43회 졸업식 날짜로 통일
       return '2026. 12. 31.';
     }
 
@@ -1091,9 +1158,6 @@
       });
     }
 
-    /**
-     * 분리된 '필터 고르기' 화면 진입 및 예시 사진 그리드 렌더링
-     */
     function enterFilterScreen() {
       showScreen('filter');
       renderFilterExampleGrid();
@@ -1105,7 +1169,6 @@
       if (!grid) return;
       grid.innerHTML = '';
 
-      // 사용자가 고른 첫 번째 사진을 필터 예시용 대표 사진으로 사용
       const sampleIdx = state.selectedIndices[0] !== undefined ? state.selectedIndices[0] : 0;
       const sampleSrc = state.photos[sampleIdx] || '';
 
@@ -1293,7 +1356,6 @@
         if (remaining > 0) {
           updateCountdownUI(remaining);
         } else {
-          // 원본 영상 프레임을 저장 (이후 필터 선택 화면에서 자유롭게 변경 가능하도록)
           const photoDataUrl = captureVideoFrame();
           if (photoDataUrl) {
             roundPhotos.push(photoDataUrl);
@@ -1660,7 +1722,6 @@
       grid.innerHTML = '';
       const filterCss = getCurrentFilter().css;
 
-      // 6장일 때는 3열×2행, 12장일 때는 4열×3행으로 스크롤 없이 한 화면에 꽉 맞춤
       grid.className =
         state.photos.length > 6
           ? 'flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-2'
@@ -1817,9 +1878,6 @@
       document.getElementById('print-strips-hint').textContent = `인생네컷 총 ${state.copies * 2}줄 출력`;
     }
 
-    /**
-     * 완성된 4×6 사진을 구글 드라이브(Apps Script)로 업로드하고 QR 코드 표시
-     */
     async function uploadPhotoAndShowQr(jpegDataUrl) {
       const qrBox = document.getElementById('qr-code-box');
       const qrStatus = document.getElementById('qr-status-text');
@@ -1838,7 +1896,6 @@
       qrStatus.textContent = '구글 드라이브에 사진을 올리고 QR 코드를 만들고 있어요...';
 
       try {
-        // Apps Script CORS 프리플라이트 방지를 위해 text/plain으로 JSON 전송
         const response = await fetch(GAS_UPLOAD_URL.trim(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1857,7 +1914,6 @@
           throw new Error(result.message || '서버에서 공유 링크를 반환하지 못했습니다.');
         }
 
-        // QR 코드 렌더링
         qrBox.innerHTML = '';
         if (typeof QRCode !== 'undefined') {
           new QRCode(qrBox, {
@@ -1869,7 +1925,6 @@
             correctLevel: QRCode.CorrectLevel.M
           });
         } else {
-          // 라이브러리 로드 실패 시 폴백 이미지
           const qrImg = document.createElement('img');
           qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(result.url)}`;
           qrImg.alt = '사진 다운로드 QR 코드';
@@ -1919,16 +1974,13 @@
       startPrintReturnCountdown(30);
 
       try {
-        // 1. 300 DPI 원본 해상도(1200×1800)로 최종 4×6 이미지 생성
         const hiResCanvas = document.createElement('canvas');
         await render4x6Canvas(hiResCanvas, state.selectedFrameId, 1.0);
         const printPngUrl = hiResCanvas.toDataURL('image/png');
         const uploadJpegUrl = hiResCanvas.toDataURL('image/jpeg', 0.88);
 
-        // 2. QR 공유 업로드 비동기 시작 (인쇄 창과 독립적으로 진행)
         uploadPhotoAndShowQr(uploadJpegUrl);
 
-        // 3. 선택한 인쇄 장수만큼 4×6 인쇄 페이지 DOM 생성
         const printArea = document.getElementById('print-area');
         printArea.innerHTML = '';
 
@@ -1952,7 +2004,6 @@
 
         await Promise.all(imageLoadPromises);
 
-        // 4. 브라우저 인쇄 다이얼로그 호출
         setTimeout(() => {
           window.print();
         }, 350);
@@ -1999,22 +2050,32 @@
      * =========================================================================
      */
     function initEventListeners() {
-      // 전체화면 토글 (태블릿 크롬 주소창 숨김용)
-      const fsBtn = document.getElementById('btn-fullscreen');
-      if (fsBtn) {
-        fsBtn.addEventListener('click', () => {
+      // 모든 슬라이드의 전체화면 토글 버튼 연동
+      document.querySelectorAll('.js-fullscreen-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
           if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(() => {});
           } else {
             document.exitFullscreen().catch(() => {});
           }
         });
-        document.addEventListener('fullscreenchange', () => {
-          const label = document.getElementById('fullscreen-label');
-          if (label) label.textContent = document.fullscreenElement ? '창모드' : '전체화면';
-        });
-      }
+      });
 
+      document.addEventListener('fullscreenchange', () => {
+        const isFull = Boolean(document.fullscreenElement);
+        document.querySelectorAll('.js-fullscreen-label').forEach((label) => {
+          label.textContent = isFull ? '창모드' : '전체화면';
+        });
+      });
+
+      // 모든 슬라이드의 '처음으로' 버튼 연동
+      document.querySelectorAll('.js-home-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          resetToStart();
+        });
+      });
+
+      // 1. 첫 화면 -> 촬영 시작
       document.getElementById('btn-start-shoot').addEventListener('click', () => {
         getAudioContext();
         state.photos = [];
@@ -2023,14 +2084,11 @@
         startCameraSession(1);
       });
 
+      // 2. 카메라 화면 컨트롤
       document.getElementById('btn-toggle-sound').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
         showToast(state.soundEnabled ? '효과음이 켜졌습니다.' : '효과음이 꺼졌습니다.');
-      });
-
-      document.getElementById('btn-cancel-camera').addEventListener('click', () => {
-        resetToStart();
       });
 
       document.getElementById('btn-retry-camera').addEventListener('click', () => {
@@ -2041,6 +2099,7 @@
         generateDemoPhotosForRound();
       });
 
+      // 3. 1차 촬영 결과 확인 화면 (6장)
       document.getElementById('btn-reshoot').addEventListener('click', () => {
         startCameraSession(2);
       });
@@ -2049,6 +2108,7 @@
         enterSelectScreen();
       });
 
+      // 4. 사진 고르기 화면
       document.getElementById('btn-clear-selection').addEventListener('click', () => {
         state.selectedIndices = [];
         renderSelectPhotoGrid();
@@ -2062,6 +2122,7 @@
         }
       });
 
+      // 5. 필터 고르기 화면
       document.getElementById('btn-back-to-select').addEventListener('click', () => {
         enterSelectScreen();
       });
@@ -2070,6 +2131,7 @@
         enterFrameScreen();
       });
 
+      // 6. 프레임 고르기 화면
       document.getElementById('btn-back-to-filter').addEventListener('click', () => {
         enterFilterScreen();
       });
@@ -2078,6 +2140,7 @@
         enterPrintScreen();
       });
 
+      // 7. 인쇄 장수 선택 및 인쇄 실행
       document.getElementById('btn-copies-minus').addEventListener('click', () => {
         if (state.copies > 1) {
           state.copies -= 1;
@@ -2106,6 +2169,7 @@
         downloadFinalPng();
       });
 
+      // 8. 인쇄 중 오버레이 복귀 버튼
       document.getElementById('btn-finish-home').addEventListener('click', () => {
         resetToStart();
       });
@@ -2118,7 +2182,7 @@
       window.addEventListener('afterprint', () => {
         const desc = document.getElementById('printing-status-desc');
         if (desc) {
-          desc.innerHTML = '인쇄 요청이 프린터로 전송되었습니다!<br />QR 코드로 사진을 저장하거나 처음으로 돌아가 주세요.';
+          desc.innerHTML = '인쇄 요청이 프린터로 전송되었습니다!<br />출력이 완료되면 아래 버튼을 눌러 처음으로 돌아가 주세요.';
         }
       });
     }
