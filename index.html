@@ -309,14 +309,6 @@
           </div>
         </div>
 
-        <!-- 실시간 카메라 필터 선택 바 -->
-        <div class="w-full max-w-3xl shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          <span class="text-xs font-bold text-slate-400 shrink-0 mr-1">필터</span>
-          <div id="camera-filter-bar" class="flex items-center gap-1.5">
-            <!-- JS로 필터 버튼 생성 -->
-          </div>
-        </div>
-
         <!-- 하단 촬영 진행 썸네일 바 (6칸) -->
         <div id="camera-progress-strip" class="w-full max-w-3xl shrink-0 grid grid-cols-6 gap-2 h-14 sm:h-16">
           <!-- JS로 6개 슬롯 생성 -->
@@ -696,6 +688,14 @@
               </button>
             </div>
 
+            <!-- QR 코드 사진 다운로드 안내 -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-left">
+              <span class="text-xl shrink-0">📱</span>
+              <p class="text-xs sm:text-sm font-semibold text-indigo-900 leading-snug">
+                <strong class="font-extrabold text-indigo-600">인쇄하기</strong>를 누르면 다음 화면에 뜨는 <strong class="font-extrabold text-indigo-600">QR 코드</strong>로 스마트폰에 사진을 바로 다운로드할 수 있어요!
+              </p>
+            </div>
+
             <!-- 인쇄 실행 버튼 -->
             <div class="flex flex-col gap-2.5">
               <button
@@ -709,22 +709,13 @@
                 <span>인쇄하기</span>
               </button>
 
-              <div class="grid grid-cols-2 gap-2.5">
-                <button
-                  id="btn-back-to-frame"
-                  type="button"
-                  class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
-                >
-                  ← 프레임 다시 고르기
-                </button>
-                <button
-                  id="btn-download-png"
-                  type="button"
-                  class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
-                >
-                  이미지 저장 (PNG)
-                </button>
-              </div>
+              <button
+                id="btn-back-to-frame"
+                type="button"
+                class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition"
+              >
+                ← 프레임 다시 고르기
+              </button>
             </div>
           </div>
         </div>
@@ -1130,32 +1121,8 @@
     function applyFilterToVideo() {
       const video = document.getElementById('camera-video');
       if (video) {
-        video.style.filter = getCurrentFilter().css;
+        video.style.filter = 'none';
       }
-    }
-
-    function renderCameraFilterBar() {
-      const bar = document.getElementById('camera-filter-bar');
-      if (!bar) return;
-      bar.innerHTML = '';
-
-      FILTERS.forEach((filter) => {
-        const isActive = filter.id === state.selectedFilterId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className =
-          'px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ' +
-          (isActive
-            ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30'
-            : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
-        btn.textContent = `${filter.emoji} ${filter.name}`;
-        btn.addEventListener('click', () => {
-          state.selectedFilterId = filter.id;
-          applyFilterToVideo();
-          renderCameraFilterBar();
-        });
-        bar.appendChild(btn);
-      });
     }
 
     function enterFilterScreen() {
@@ -1282,7 +1249,6 @@
     async function startCameraSession(roundNumber) {
       state.round = roundNumber;
       showScreen('camera');
-      renderCameraFilterBar();
       applyFilterToVideo();
 
       const badge = document.getElementById('camera-round-badge');
@@ -2015,20 +1981,6 @@
       }
     }
 
-    async function downloadFinalPng() {
-      try {
-        const hiResCanvas = document.createElement('canvas');
-        await render4x6Canvas(hiResCanvas, state.selectedFrameId, 1.0);
-        const link = document.createElement('a');
-        link.download = `북원여고_제43회졸업식_${getFormattedDate().replace(/[^0-9]/g, '')}.png`;
-        link.href = hiResCanvas.toDataURL('image/png');
-        link.click();
-        showToast('4×6 고화질 이미지가 저장되었습니다!', 'success');
-      } catch (err) {
-        showToast('이미지 저장에 실패했습니다.', 'error');
-      }
-    }
-
     function resetToStart() {
       stopCamera();
       stopPrintReturnTimer();
@@ -2081,6 +2033,7 @@
         state.photos = [];
         state.photoImages = [];
         state.selectedIndices = [];
+        state.selectedFilterId = FILTERS[0].id;
         startCameraSession(1);
       });
 
@@ -2163,10 +2116,6 @@
 
       document.getElementById('btn-back-to-frame').addEventListener('click', () => {
         enterFrameScreen();
-      });
-
-      document.getElementById('btn-download-png').addEventListener('click', () => {
-        downloadFinalPng();
       });
 
       // 8. 인쇄 중 오버레이 복귀 버튼
