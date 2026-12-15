@@ -81,6 +81,25 @@
       scrollbar-width: none;
     }
 
+    /* 실제 인화 슬롯(528×376)과 100% 동일한 비율 유지 컨테이너 */
+    .photo-slot-cell {
+      container-type: size;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-slot-box {
+      aspect-ratio: 528 / 376;
+      max-width: 100%;
+      max-height: 100%;
+      width: min(100cqw, calc(100cqh * 528 / 376));
+      height: min(100cqh, calc(100cqw * 376 / 528));
+    }
+
     /* QR 코드 내부 이미지 정렬 */
     #qr-code-box img,
     #qr-code-box canvas {
@@ -172,7 +191,7 @@
     <section id="screen-start" class="screen relative flex-1 h-full flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
       <!-- 버전 표시 (왼쪽 구석) -->
       <span class="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/75 border border-slate-200/80 text-slate-400 text-xs font-bold tracking-wide">
-        v1.11
+        v1.12
       </span>
 
       <!-- 크롬 주소창 숨김용 전체화면 버튼 -->
@@ -1195,7 +1214,10 @@
             : 'border-slate-200 bg-white hover:border-rose-300');
 
         const thumbWrap = document.createElement('div');
-        thumbWrap.className = 'relative flex-1 min-h-0 w-full rounded-xl overflow-hidden bg-slate-100 mb-1.5';
+        thumbWrap.className = 'photo-slot-cell flex-1 min-h-0 w-full mb-1.5';
+
+        const thumbBox = document.createElement('div');
+        thumbBox.className = 'photo-slot-box relative rounded-xl overflow-hidden bg-slate-100';
 
         if (sampleSrc) {
           const img = document.createElement('img');
@@ -1203,7 +1225,7 @@
           img.alt = `${filter.name} 필터 예시`;
           img.className = 'w-full h-full object-cover';
           img.style.filter = filter.css;
-          thumbWrap.appendChild(img);
+          thumbBox.appendChild(img);
         }
 
         if (isActive) {
@@ -1211,9 +1233,10 @@
           checkBadge.className =
             'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-black shadow flex items-center justify-center';
           checkBadge.textContent = '✓';
-          thumbWrap.appendChild(checkBadge);
+          thumbBox.appendChild(checkBadge);
         }
 
+        thumbWrap.appendChild(thumbBox);
         card.appendChild(thumbWrap);
 
         const label = document.createElement('span');
@@ -1266,9 +1289,12 @@
       strip.innerHTML = '';
 
       for (let i = 0; i < SHOOT_CONFIG.shotsPerRound; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'photo-slot-cell';
+
         const slot = document.createElement('div');
         slot.className =
-          'h-full w-full rounded-xl overflow-hidden border-2 flex items-center justify-center text-xs font-bold transition ' +
+          'photo-slot-box rounded-xl overflow-hidden border-2 flex items-center justify-center text-xs font-bold transition ' +
           (roundPhotos[i]
             ? 'border-rose-400 bg-slate-800'
             : i === roundPhotos.length
@@ -1284,7 +1310,8 @@
         } else {
           slot.textContent = `${i + 1}`;
         }
-        strip.appendChild(slot);
+        cell.appendChild(slot);
+        strip.appendChild(cell);
       }
     }
 
@@ -1495,8 +1522,11 @@
       grid.innerHTML = '';
 
       state.photos.forEach((src, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'photo-slot-cell';
+
         const card = document.createElement('div');
-        card.className = 'relative h-full w-full min-h-0 rounded-2xl overflow-hidden bg-slate-200 shadow-sm border border-slate-200';
+        card.className = 'photo-slot-box relative rounded-2xl overflow-hidden bg-slate-200 shadow-sm border border-slate-200';
 
         const img = document.createElement('img');
         img.src = src;
@@ -1509,7 +1539,8 @@
 
         card.appendChild(img);
         card.appendChild(badge);
-        grid.appendChild(card);
+        cell.appendChild(card);
+        grid.appendChild(cell);
       });
     }
 
@@ -1738,10 +1769,13 @@
         const orderIndex = state.selectedIndices.indexOf(idx);
         const isSelected = orderIndex !== -1;
 
+        const cell = document.createElement('div');
+        cell.className = 'photo-slot-cell';
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className =
-          'relative h-full w-full min-h-0 rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
+          'photo-slot-box relative rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
           (isSelected
             ? 'ring-4 ring-rose-500 scale-[0.97] shadow-md'
             : 'ring-1 ring-slate-200 hover:ring-2 hover:ring-rose-300 active:scale-95');
@@ -1770,7 +1804,8 @@
         }
 
         btn.addEventListener('click', () => togglePhotoSelection(idx));
-        grid.appendChild(btn);
+        cell.appendChild(btn);
+        grid.appendChild(cell);
       });
     }
 
