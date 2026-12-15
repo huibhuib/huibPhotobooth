@@ -274,6 +274,66 @@
         overflow: visible;
       }
 
+      /* 세로모드 사진 고르기 화면: 6장(3열×2행)·12장(4열×3행) 컴팩트 배치로 스크롤 없이 미리보기·버튼 한 화면 표시 */
+      #screen-select {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      #screen-select .split-layout {
+        flex: 1 1 0%;
+        min-height: 0;
+        gap: 0.65rem;
+      }
+
+      #screen-select .split-left {
+        padding: 0.65rem;
+      }
+
+      #screen-select .select-grid-6 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+
+      #screen-select .select-grid-12 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+
+      #screen-select .split-right {
+        flex: 1 1 0%;
+        min-height: 0;
+        padding: 0.75rem;
+        gap: 0.5rem;
+      }
+
+      #screen-select .split-right > .flex-1 {
+        flex: 1 1 0%;
+        min-height: 0;
+      }
+
+      #screen-select .preview-canvas-wrap {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: 2 / 3;
+      }
+
+      /* 세로모드 필터 고르기 화면: 각 필터 카드의 예시 사진을 숨기고 3열×2행 버튼으로 표시 */
+      #screen-filter .filter-photo-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      #screen-filter .photo-slot-cell {
+        display: none !important;
+      }
+
+      #screen-filter .filter-card {
+        padding: 0.75rem 0.4rem;
+        justify-content: center;
+      }
+
       /* 세로모드 사진 슬롯: flex/높이 순환 참조를 제거하고 출력 비율(528:376)로 선명하게 고정 */
       .screen:not(#screen-camera) .photo-slot-cell {
         display: block;
@@ -429,7 +489,7 @@
     <section id="screen-start" class="screen screen-fixed relative flex-1 flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
       <!-- 버전 표시 (왼쪽 구석) -->
       <span class="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/75 border border-slate-200/80 text-slate-400 text-xs font-bold tracking-wide">
-        v1.15
+        v1.16
       </span>
 
       <!-- 크롬 주소창 숨김용 전체화면 버튼 -->
