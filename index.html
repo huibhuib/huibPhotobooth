@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>북원여고 인생네컷</title>
+  <title>북원네컷</title>
 
   <!-- 태블릿 '홈 화면에 추가' 시 주소창·전체화면 알림 없이 단독 앱처럼 실행 -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#fff1f2" />
-  <link rel="manifest" href='data:application/manifest+json,{"name":"북원여고 인생네컷","short_name":"북원네컷","display":"standalone","background_color":"#fff1f2","theme_color":"#f43f5e"}' />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"북원네컷","short_name":"북원네컷","display":"standalone","background_color":"#fff1f2","theme_color":"#f43f5e"}' />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -172,7 +172,7 @@
     <section id="screen-start" class="screen relative flex-1 h-full flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
       <!-- 버전 표시 (왼쪽 구석) -->
       <span class="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/75 border border-slate-200/80 text-slate-400 text-xs font-bold tracking-wide">
-        v1.10
+        v1.11
       </span>
 
       <!-- 크롬 주소창 숨김용 전체화면 버튼 -->
@@ -192,7 +192,7 @@
             북원여자고등학교 제43회 졸업식
           </span>
           <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-slate-900">
-            북원여고 인생네컷
+            북원네컷
           </h1>
         </div>
 
@@ -256,61 +256,59 @@
 
       <!-- 중앙 카메라 뷰파인더 -->
       <div class="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col items-center justify-center gap-2">
-        <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-          <div class="relative h-full max-w-full aspect-[4/3] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800 flex items-center justify-center">
-            <!-- 실시간 전면 카메라 비디오 -->
-            <video
-              id="camera-video"
-              autoplay
-              playsinline
-              muted
-              class="w-full h-full object-cover mirror-video"
-            ></video>
+        <div class="relative w-full flex-1 min-h-0 bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-800 flex items-center justify-center">
+          <!-- 실시간 전면 카메라 비디오 -->
+          <video
+            id="camera-video"
+            autoplay
+            playsinline
+            muted
+            class="w-full h-full object-cover mirror-video"
+          ></video>
 
-            <!-- 카메라 오류 / 권한 안내 오버레이 -->
-            <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center gap-4 z-30">
-              <div class="w-16 h-16 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl">
-                📷
-              </div>
-              <h2 class="text-xl font-bold text-white">전면 카메라를 실행할 수 없습니다</h2>
-              <p id="camera-error-msg" class="text-sm text-slate-300 max-w-md leading-relaxed">
-                브라우저의 카메라 권한을 허용했는지 확인해 주세요.
-              </p>
-              <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
-                <button
-                  id="btn-retry-camera"
-                  type="button"
-                  class="px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition"
-                >
-                  카메라 다시 시도
-                </button>
-                <button
-                  id="btn-demo-capture"
-                  type="button"
-                  class="px-5 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold transition"
-                >
-                  테스트용 샘플 사진으로 진행
-                </button>
-              </div>
+          <!-- 카메라 오류 / 권한 안내 오버레이 -->
+          <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center gap-4 z-30">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl">
+              📷
             </div>
-
-            <!-- 5초 카운트다운 숫자 오버레이 -->
-            <div id="countdown-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-              <span
-                id="countdown-number"
-                class="text-[96px] sm:text-[130px] font-black text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)] leading-none"
+            <h2 class="text-xl font-bold text-white">전면 카메라를 실행할 수 없습니다</h2>
+            <p id="camera-error-msg" class="text-sm text-slate-300 max-w-md leading-relaxed">
+              브라우저의 카메라 권한을 허용했는지 확인해 주세요.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+              <button
+                id="btn-retry-camera"
+                type="button"
+                class="px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition"
               >
-                5
-              </span>
+                카메라 다시 시도
+              </button>
+              <button
+                id="btn-demo-capture"
+                type="button"
+                class="px-5 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold transition"
+              >
+                테스트용 샘플 사진으로 진행
+              </button>
             </div>
+          </div>
 
-            <!-- 셔터 플래시 오버레이 -->
-            <div id="shutter-flash" class="pointer-events-none hidden absolute inset-0 bg-white z-20"></div>
+          <!-- 5초 카운트다운 숫자 오버레이 -->
+          <div id="countdown-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+            <span
+              id="countdown-number"
+              class="text-[96px] sm:text-[130px] font-black text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)] leading-none"
+            >
+              5
+            </span>
+          </div>
 
-            <!-- 하단 안내 문구 -->
-            <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-black/55 backdrop-blur-sm text-xs font-medium text-white/90 whitespace-nowrap z-10">
-              5초마다 자동으로 촬영됩니다 · 카메라를 바라봐 주세요!
-            </div>
+          <!-- 셔터 플래시 오버레이 -->
+          <div id="shutter-flash" class="pointer-events-none hidden absolute inset-0 bg-white z-20"></div>
+
+          <!-- 하단 안내 문구 -->
+          <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-black/55 backdrop-blur-sm text-xs font-medium text-white/90 whitespace-nowrap z-10">
+            5초마다 자동으로 촬영됩니다 · 카메라를 바라봐 주세요!
           </div>
         </div>
 
@@ -826,7 +824,7 @@
 
     /**
      * =========================================================================
-     * [1] 카메라 및 사진 필터 목록 (7종)
+     * [1] 사진 필터 목록 (7종)
      * =========================================================================
      */
     const FILTERS = [
@@ -841,7 +839,7 @@
 
     /**
      * =========================================================================
-     * [2] 프레임 설정 목록 (FRAMES)
+     * [2] 프레임 설정 목록 (FRAMES) — 하단 문구 전체 통일
      * =========================================================================
      */
     const FRAMES = [
@@ -1072,7 +1070,7 @@
 
     /**
      * =========================================================================
-     * [6] 공통 UI 유틸리티
+     * [6] 공통 UI 유틸리티 (화면 전환, 토스트, 전체화면 토글)
      * =========================================================================
      */
     function showScreen(screenName) {
@@ -1124,9 +1122,40 @@
       });
     }
 
+    function updateFullscreenLabels() {
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      document.querySelectorAll('.js-fullscreen-label').forEach((el) => {
+        el.textContent = isFull ? '화면복원' : '전체화면';
+      });
+    }
+
+    async function toggleFullscreen() {
+      try {
+        const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFull) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        showToast('전체화면 전환이 지원되지 않는 환경입니다.');
+      } finally {
+        updateFullscreenLabels();
+      }
+    }
+
     /**
      * =========================================================================
-     * [7] 필터 제어 유틸리티 (카메라 화면 & 전용 필터 선택 화면 연동)
+     * [7] 필터 제어 유틸리티 (전용 필터 선택 화면)
      * =========================================================================
      */
     function getCurrentFilter() {
@@ -1213,7 +1242,7 @@
 
     /**
      * =========================================================================
-     * [8] 카메라 제어 및 5초 타이머 자동 촬영 로직
+     * [8] 카메라 제어 및 5초 타이머 자동 촬영 로직 (v1.10 원본 비율 캡처)
      * =========================================================================
      */
     function stopCamera() {
@@ -1235,7 +1264,6 @@
     function renderCameraProgressStrip(roundPhotos) {
       const strip = document.getElementById('camera-progress-strip');
       strip.innerHTML = '';
-      const filterCss = getCurrentFilter().css;
 
       for (let i = 0; i < SHOOT_CONFIG.shotsPerRound; i++) {
         const slot = document.createElement('div');
@@ -1252,7 +1280,6 @@
           img.src = roundPhotos[i];
           img.alt = `촬영 사진 ${i + 1}`;
           img.className = 'w-full h-full object-cover';
-          img.style.filter = filterCss;
           slot.appendChild(img);
         } else {
           slot.textContent = `${i + 1}`;
@@ -1404,10 +1431,10 @@
 
     async function generateDemoPhotosForRound() {
       const palette = [
-        ['#FDA4AF', '#F43F5E', '🎓'],
+        ['#FDA4AF', '#F43F5E', '😊'],
         ['#93C5FD', '#3B82F6', '✌️'],
         ['#FDE047', '#EAB308', '🥰'],
-        ['#C4B5FD', '#8B5CF6', '🌸'],
+        ['#C4B5FD', '#8B5CF6', '🤩'],
         ['#6EE7B7', '#10B981', '💖'],
         ['#FDBA74', '#F97316', '🎉']
       ];
@@ -1466,20 +1493,18 @@
     function renderReviewScreen() {
       const grid = document.getElementById('review-grid');
       grid.innerHTML = '';
-      const filterCss = getCurrentFilter().css;
 
       state.photos.forEach((src, idx) => {
         const card = document.createElement('div');
-        card.className = 'relative w-full h-full min-h-0 rounded-2xl overflow-hidden bg-slate-200 shadow-sm border border-slate-200';
+        card.className = 'relative h-full w-full min-h-0 rounded-2xl overflow-hidden bg-slate-200 shadow-sm border border-slate-200';
 
         const img = document.createElement('img');
         img.src = src;
         img.alt = `촬영된 사진 ${idx + 1}`;
         img.className = 'w-full h-full object-cover';
-        img.style.filter = filterCss;
 
         const badge = document.createElement('span');
-        badge.className = 'absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-black/60 text-white text-xs font-extrabold flex items-center justify-center backdrop-blur-sm';
+        badge.className = 'absolute top-2 left-2 w-7 h-7 rounded-full bg-black/60 text-white text-xs font-extrabold flex items-center justify-center backdrop-blur-sm';
         badge.textContent = String(idx + 1);
 
         card.appendChild(img);
@@ -1490,7 +1515,7 @@
 
     /**
      * =========================================================================
-     * [10] 4×6 인화지 캔버스 합성 엔진 (필터 적용 + 1열·2열 동일 배치)
+     * [10] 4×6 인화지 캔버스 합성 엔진 (핵심 렌더링 로직 + 필터 적용)
      * =========================================================================
      */
     function drawCoverImage(ctx, img, dx, dy, dWidth, dHeight) {
@@ -1575,7 +1600,7 @@
     async function render4x6Canvas(canvasEl, frameId = state.selectedFrameId, scale = 0.5) {
       if (!canvasEl) return;
       const frame = FRAMES.find((f) => f.id === frameId) || FRAMES[0];
-      const activeFilterCss = getCurrentFilter().css;
+      const activeFilter = getCurrentFilter();
       const W = Math.round(PRINT_LAYOUT.width * scale);
       const H = Math.round(PRINT_LAYOUT.height * scale);
 
@@ -1586,14 +1611,14 @@
       ctx.save();
       ctx.scale(scale, scale);
 
-      // 1. 프레임 배경
+      // 1. 프레임 배경 채우기
       ctx.fillStyle = frame.bg;
       ctx.fillRect(0, 0, PRINT_LAYOUT.width, PRINT_LAYOUT.height);
 
-      // 2. 프레임 패턴
+      // 2. 프레임 배경 패턴 그리기
       drawFramePattern(ctx, frame, PRINT_LAYOUT.width, PRINT_LAYOUT.height);
 
-      // 3. 1행 ~ 4행 사진 배치 (1열과 2열에 동일한 사진 + 선택한 필터 적용)
+      // 3. 1행 ~ 4행 사진 배치 (1열과 2열에 동일한 사진 + 선택 필터 적용)
       for (let row = 0; row < 4; row++) {
         const y = PRINT_LAYOUT.marginTop + row * (PRINT_LAYOUT.photoHeight + PRINT_LAYOUT.rowGap);
         const photoIdx = state.selectedIndices[row];
@@ -1607,7 +1632,7 @@
             ctx.beginPath();
             ctx.rect(x, y, PRINT_LAYOUT.photoWidth, PRINT_LAYOUT.photoHeight);
             ctx.clip();
-            ctx.filter = activeFilterCss;
+            ctx.filter = activeFilter.css || 'none';
             drawCoverImage(ctx, img, x, y, PRINT_LAYOUT.photoWidth, PRINT_LAYOUT.photoHeight);
             ctx.filter = 'none';
             ctx.restore();
@@ -1632,14 +1657,14 @@
         }
       }
 
-      // 4. 하단 학교 브랜딩 및 날짜 텍스트 (좌/우 2개 스트립 각각 출력 - 전 프레임 통일)
+      // 4. 하단 학교 졸업식 통일 문구 및 날짜 (좌/우 2개 스트립 각각 출력)
       if (!frame.hideDefaultFooter) {
-        const gradDateStr = getFormattedDate();
+        const dateStr = getFormattedDate();
         for (let col = 0; col < 2; col++) {
           const centerX = col * PRINT_LAYOUT.stripWidth + PRINT_LAYOUT.stripWidth / 2;
 
           ctx.fillStyle = frame.textColor;
-          ctx.font = '900 27px "Noto Sans KR", sans-serif';
+          ctx.font = '900 26px "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(frame.footerTitle || '북원여자고등학교 제43회 졸업식', centerX, PRINT_LAYOUT.footerStartY + 52);
@@ -1650,11 +1675,11 @@
 
           ctx.fillStyle = frame.accentColor;
           ctx.font = '700 18px "Inter", sans-serif';
-          ctx.fillText(gradDateStr, centerX, PRINT_LAYOUT.footerStartY + 132);
+          ctx.fillText(dateStr, centerX, PRINT_LAYOUT.footerStartY + 132);
         }
       }
 
-      // 5. 커스텀 투명 PNG 오버레이 프레임 합성
+      // 5. 커스텀 투명 PNG 오버레이 프레임이 등록된 경우 최상단에 합성
       if (frame.overlayImageSrc) {
         try {
           if (!state.overlayImageCache[frame.overlayImageSrc]) {
@@ -1701,12 +1726,13 @@
     function renderSelectPhotoGrid() {
       const grid = document.getElementById('select-photo-grid');
       grid.innerHTML = '';
-      const filterCss = getCurrentFilter().css;
 
-      grid.className =
-        state.photos.length > 6
-          ? 'flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-2'
-          : 'flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-2.5';
+      // 6장이면 3열×2행, 12장이면 4열×3행으로 한 화면에 맞춤
+      if (state.photos.length > 6) {
+        grid.className = 'flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-2';
+      } else {
+        grid.className = 'flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-2.5';
+      }
 
       state.photos.forEach((src, idx) => {
         const orderIndex = state.selectedIndices.indexOf(idx);
@@ -1715,7 +1741,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className =
-          'relative w-full h-full min-h-0 rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
+          'relative h-full w-full min-h-0 rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
           (isSelected
             ? 'ring-4 ring-rose-500 scale-[0.97] shadow-md'
             : 'ring-1 ring-slate-200 hover:ring-2 hover:ring-rose-300 active:scale-95');
@@ -1724,11 +1750,10 @@
         img.src = src;
         img.alt = `사진 ${idx + 1}`;
         img.className = 'w-full h-full object-cover';
-        img.style.filter = filterCss;
         btn.appendChild(img);
 
         const numTag = document.createElement('span');
-        numTag.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/55 text-white text-xs font-bold backdrop-blur-sm';
+        numTag.className = 'absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-black/55 text-white text-xs font-bold backdrop-blur-sm';
         numTag.textContent = `#${idx + 1}`;
         btn.appendChild(numTag);
 
@@ -1739,7 +1764,7 @@
 
           const orderBadge = document.createElement('span');
           orderBadge.className =
-            'absolute top-2 right-2 w-8 h-8 rounded-full bg-rose-500 text-white text-sm font-black shadow-md flex items-center justify-center';
+            'absolute top-1.5 right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-500 text-white text-sm font-black shadow-md flex items-center justify-center';
           orderBadge.textContent = String(orderIndex + 1);
           btn.appendChild(orderBadge);
         }
@@ -1782,7 +1807,7 @@
 
     /**
      * =========================================================================
-     * [12] 프레임 고르기 화면 로직 (분리된 전용 페이지)
+     * [12] 프레임 고르기 화면 로직
      * =========================================================================
      */
     function enterFrameScreen() {
@@ -1802,26 +1827,26 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className =
-          'h-full min-h-0 flex flex-col items-center justify-between p-2 rounded-2xl border-2 transition-all duration-150 active:scale-95 overflow-hidden ' +
+          'h-full min-h-0 flex flex-col items-center p-2 rounded-2xl border-2 transition-all duration-150 active:scale-95 overflow-hidden ' +
           (isActive
             ? 'border-rose-500 bg-rose-50/70 shadow-md'
             : 'border-slate-200 bg-white hover:border-rose-300');
 
-        const thumbOuter = document.createElement('div');
-        thumbOuter.className = 'flex-1 min-h-0 w-full flex items-center justify-center mb-1.5';
-
         const thumbWrap = document.createElement('div');
-        thumbWrap.className = 'h-full max-w-full aspect-[2/3] rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100';
+        thumbWrap.className = 'flex-1 min-h-0 w-full flex items-center justify-center mb-1.5';
+
+        const thumbInner = document.createElement('div');
+        thumbInner.className = 'h-full max-w-full aspect-[2/3] rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100';
 
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.className = 'w-full h-full block';
-        thumbWrap.appendChild(thumbCanvas);
-        thumbOuter.appendChild(thumbWrap);
-        card.appendChild(thumbOuter);
+        thumbInner.appendChild(thumbCanvas);
+        thumbWrap.appendChild(thumbInner);
+        card.appendChild(thumbWrap);
 
         const label = document.createElement('span');
         label.className =
-          'shrink-0 text-[11px] sm:text-xs font-bold truncate w-full text-center ' +
+          'shrink-0 text-xs font-bold truncate w-full text-center ' +
           (isActive ? 'text-rose-600' : 'text-slate-700');
         label.textContent = frame.name;
         card.appendChild(label);
@@ -1833,7 +1858,7 @@
         });
 
         grid.appendChild(card);
-        render4x6Canvas(thumbCanvas, frame.id, 0.22);
+        render4x6Canvas(thumbCanvas, frame.id, 0.2);
       });
     }
 
@@ -1845,7 +1870,7 @@
 
     /**
      * =========================================================================
-     * [13] 인쇄 장수 선택, 4×6 출력 및 구글 드라이브 QR 업로드 로직
+     * [13] 인쇄 장수 선택, 4×6 인쇄 출력, 30초 자동 복귀 및 QR 공유 로직
      * =========================================================================
      */
     function enterPrintScreen() {
@@ -1859,109 +1884,106 @@
       document.getElementById('print-strips-hint').textContent = `인생네컷 총 ${state.copies * 2}줄 출력`;
     }
 
-    async function uploadPhotoAndShowQr(jpegDataUrl) {
-      const qrBox = document.getElementById('qr-code-box');
-      const qrStatus = document.getElementById('qr-status-text');
-      const qrErrDetail = document.getElementById('qr-error-detail');
-
-      qrErrDetail.classList.add('hidden');
-      qrErrDetail.textContent = '';
-
-      if (!GAS_UPLOAD_URL || !GAS_UPLOAD_URL.trim().startsWith('http')) {
-        qrBox.innerHTML = '<span class="text-xs text-slate-400 font-bold text-center">QR 업로드 URL<br/>미설정</span>';
-        qrStatus.textContent = '코드 상단 GAS_UPLOAD_URL에 구글 앱스크립트 주소를 입력하면 QR 공유가 활성화됩니다.';
-        return;
-      }
-
-      qrBox.innerHTML = '<span class="text-xs text-indigo-500 font-bold animate-pulse">사진 업로드 중...</span>';
-      qrStatus.textContent = '구글 드라이브에 사진을 올리고 QR 코드를 만들고 있어요...';
-
-      try {
-        const response = await fetch(GAS_UPLOAD_URL.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            image: jpegDataUrl,
-            filename: `북원여고_제43회졸업식_${Date.now()}.jpg`
-          })
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status} 응답 오류 (배포 권한이 '모든 사용자'인지 확인해 주세요)`);
-        }
-
-        const result = await response.json();
-        if (result.status !== 'ok' || !result.url) {
-          throw new Error(result.message || '서버에서 공유 링크를 반환하지 못했습니다.');
-        }
-
-        qrBox.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(qrBox, {
-            text: result.url,
-            width: 140,
-            height: 140,
-            colorDark: '#0F172A',
-            colorLight: '#FFFFFF',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } else {
-          const qrImg = document.createElement('img');
-          qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(result.url)}`;
-          qrImg.alt = '사진 다운로드 QR 코드';
-          qrBox.appendChild(qrImg);
-        }
-
-        qrStatus.innerHTML = '<strong class="text-indigo-600">준비 완료!</strong> 휴대폰 카메라로 QR을 스캔해 사진을 저장하세요.';
-      } catch (err) {
-        console.error('QR 업로드 오류:', err);
-        qrBox.innerHTML = '<span class="text-xs text-rose-500 font-bold text-center">업로드 실패</span>';
-        qrStatus.textContent = 'QR 생성에 실패했습니다. (인쇄는 정상 진행됩니다)';
-        qrErrDetail.textContent = `원인: ${err.message || '네트워크/권한 오류 (개인 Gmail 계정으로 모든 사용자 배포 확인)'}`;
-        qrErrDetail.classList.remove('hidden');
-      }
-    }
-
-    function stopPrintReturnTimer() {
+    function clearPrintReturnTimer() {
       if (state.printReturnTimer) {
         clearInterval(state.printReturnTimer);
         state.printReturnTimer = null;
       }
     }
 
-    function startPrintReturnCountdown(seconds = 30) {
-      stopPrintReturnTimer();
-      let remaining = seconds;
+    function startPrintReturnCountdown() {
+      clearPrintReturnTimer();
+      let remaining = 30;
       const countdownEl = document.getElementById('printing-countdown-sec');
       if (countdownEl) countdownEl.textContent = String(remaining);
 
       state.printReturnTimer = setInterval(() => {
         remaining -= 1;
-        if (countdownEl) {
-          countdownEl.textContent = String(Math.max(0, remaining));
-        }
+        if (countdownEl) countdownEl.textContent = String(Math.max(0, remaining));
         if (remaining <= 0) {
-          stopPrintReturnTimer();
+          clearPrintReturnTimer();
           resetToStart();
         }
       }, 1000);
     }
 
+    async function uploadAndGenerateQR(jpegDataUrl) {
+      const qrBox = document.getElementById('qr-code-box');
+      const qrStatus = document.getElementById('qr-status-text');
+      const qrErrDetail = document.getElementById('qr-error-detail');
+
+      qrBox.innerHTML = '<span class="text-xs text-slate-400 font-semibold animate-pulse">QR 생성 중...</span>';
+      qrStatus.innerHTML = '완성된 사진을 클라우드에 저장하고<br />QR 코드를 만들고 있어요...';
+      qrErrDetail.classList.add('hidden');
+      qrErrDetail.textContent = '';
+
+      if (!GAS_UPLOAD_URL) {
+        qrBox.innerHTML = '<span class="text-xs text-slate-400 font-semibold">QR 미연결</span>';
+        qrStatus.textContent = '구글 앱스크립트 업로드 주소가 설정되지 않았습니다.';
+        return;
+      }
+
+      try {
+        const filename = `북원네컷_제43회졸업식_${Date.now()}.jpg`;
+        const response = await fetch(GAS_UPLOAD_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ image: jpegDataUrl, filename })
+        });
+
+        const text = await response.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('서버 응답이 올바른 JSON이 아닙니다.');
+        }
+
+        if (data.status === 'ok' && data.url) {
+          qrBox.innerHTML = '';
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(qrBox, {
+              text: data.url,
+              width: 140,
+              height: 140,
+              colorDark: '#0F172A',
+              colorLight: '#FFFFFF',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            qrBox.innerHTML = `<a href="${data.url}" target="_blank" class="text-xs text-indigo-600 underline font-bold">사진 열기</a>`;
+          }
+          qrStatus.innerHTML = '카메라로 QR 코드를 스캔하면<br />완성된 사진을 휴대폰에 저장할 수 있어요!';
+        } else {
+          throw new Error(data.message || '사진 업로드에 실패했습니다.');
+        }
+      } catch (err) {
+        console.error('QR 생성 오류:', err);
+        qrBox.innerHTML = '<span class="text-xs text-rose-500 font-bold">QR 생성 실패</span>';
+        qrStatus.innerHTML = '네트워크 연결 상태를 확인해 주세요.<br />(인쇄는 정상적으로 진행됩니다)';
+        qrErrDetail.textContent = err.message || '알 수 없는 오류';
+        qrErrDetail.classList.remove('hidden');
+      }
+    }
+
     async function executePrint() {
       const overlay = document.getElementById('printing-overlay');
       const desc = document.getElementById('printing-status-desc');
-      desc.innerHTML = `연결된 프린터(캐논 셀피 CP1500)로<br />총 <strong>${state.copies}장</strong>을 출력하고 있습니다. 잠시만 기다려 주세요.`;
+      desc.innerHTML = `연결된 프린터(캐논 셀피 CP1500)로<br />총 <strong>${state.copies}장</strong>을 출력하고 있습니다.`;
       overlay.classList.remove('hidden');
-      startPrintReturnCountdown(30);
+      startPrintReturnCountdown();
 
       try {
+        // 1. 300 DPI 원본 해상도(1200×1800)로 최종 4×6 이미지 생성
         const hiResCanvas = document.createElement('canvas');
         await render4x6Canvas(hiResCanvas, state.selectedFrameId, 1.0);
-        const printPngUrl = hiResCanvas.toDataURL('image/png');
-        const uploadJpegUrl = hiResCanvas.toDataURL('image/jpeg', 0.88);
+        const finalPngDataUrl = hiResCanvas.toDataURL('image/png');
+        const finalJpegDataUrl = hiResCanvas.toDataURL('image/jpeg', 0.9);
 
-        uploadPhotoAndShowQr(uploadJpegUrl);
+        // 2. QR 코드 생성은 인쇄와 병렬로 백그라운드 업로드 실행
+        uploadAndGenerateQR(finalJpegDataUrl);
 
+        // 3. 선택한 인쇄 장수(copies)만큼 4×6 인쇄 페이지 DOM 생성
         const printArea = document.getElementById('print-area');
         printArea.innerHTML = '';
 
@@ -1971,12 +1993,12 @@
           page.className = 'print-page';
 
           const img = document.createElement('img');
-          img.alt = `북원여고 인생네컷 인쇄용 (${i + 1}/${state.copies})`;
+          img.alt = `북원네컷 인쇄용 (${i + 1}/${state.copies})`;
           const loadPromise = new Promise((resolve) => {
             img.onload = resolve;
             img.onerror = resolve;
           });
-          img.src = printPngUrl;
+          img.src = finalPngDataUrl;
 
           page.appendChild(img);
           printArea.appendChild(page);
@@ -1985,20 +2007,24 @@
 
         await Promise.all(imageLoadPromises);
 
+        // 4. 브라우저 인쇄 다이얼로그 호출
         setTimeout(() => {
           window.print();
-        }, 350);
+        }, 300);
       } catch (err) {
         console.error('인쇄 준비 오류:', err);
-        stopPrintReturnTimer();
+        clearPrintReturnTimer();
         overlay.classList.add('hidden');
         showToast('인쇄 이미지를 생성하는 중 오류가 발생했습니다.', 'error');
       }
     }
 
+    /**
+     * 전체 상태 초기화 후 첫 화면으로 복귀
+     */
     function resetToStart() {
       stopCamera();
-      stopPrintReturnTimer();
+      clearPrintReturnTimer();
       state.round = 1;
       state.photos = [];
       state.photoImages = [];
@@ -2017,30 +2043,15 @@
      * =========================================================================
      */
     function initEventListeners() {
-      // 모든 슬라이드의 전체화면 토글 버튼 연동
+      // 공통: 모든 슬라이드의 전체화면 & 처음으로 버튼
       document.querySelectorAll('.js-fullscreen-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else {
-            document.exitFullscreen().catch(() => {});
-          }
-        });
+        btn.addEventListener('click', toggleFullscreen);
       });
-
-      document.addEventListener('fullscreenchange', () => {
-        const isFull = Boolean(document.fullscreenElement);
-        document.querySelectorAll('.js-fullscreen-label').forEach((label) => {
-          label.textContent = isFull ? '창모드' : '전체화면';
-        });
-      });
-
-      // 모든 슬라이드의 '처음으로' 버튼 연동
       document.querySelectorAll('.js-home-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          resetToStart();
-        });
+        btn.addEventListener('click', resetToStart);
       });
+      document.addEventListener('fullscreenchange', updateFullscreenLabels);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenLabels);
 
       // 1. 첫 화면 -> 촬영 시작
       document.getElementById('btn-start-shoot').addEventListener('click', () => {
@@ -2139,14 +2150,14 @@
       });
 
       document.getElementById('btn-close-printing-overlay').addEventListener('click', () => {
-        stopPrintReturnTimer();
+        clearPrintReturnTimer();
         document.getElementById('printing-overlay').classList.add('hidden');
       });
 
       window.addEventListener('afterprint', () => {
         const desc = document.getElementById('printing-status-desc');
         if (desc) {
-          desc.innerHTML = '인쇄 요청이 프린터로 전송되었습니다!<br />출력이 완료되면 아래 버튼을 눌러 처음으로 돌아가 주세요.';
+          desc.innerHTML = '인쇄 요청이 프린터로 전송되었습니다!<br />QR 코드로 사진을 저장하거나 처음으로 돌아가 주세요.';
         }
       });
     }
@@ -2154,6 +2165,7 @@
     // 앱 초기화
     window.addEventListener('DOMContentLoaded', () => {
       initEventListeners();
+      updateFullscreenLabels();
       showScreen('start');
     });
   </script>
