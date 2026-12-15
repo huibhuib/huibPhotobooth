@@ -81,21 +81,217 @@
       scrollbar-width: none;
     }
 
-    /* 실제 인화 슬롯(528×376)과 100% 동일한 비율 유지 컨테이너 */
+    /* =====================================================================
+       실제 인화 슬롯(528×376) 동일 비율 + 가로/세로 모드 완전 반응형 레이아웃
+       ===================================================================== */
     .photo-slot-cell {
-      container-type: size;
       min-width: 0;
       min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
+
     .photo-slot-box {
       aspect-ratio: 528 / 376;
       max-width: 100%;
       max-height: 100%;
-      width: min(100cqw, calc(100cqh * 528 / 376));
-      height: min(100cqh, calc(100cqw * 376 / 528));
+    }
+
+    /* 가로모드: 태블릿 한 화면 꽉 채움 + 3행×2열 고정 비율 배치 */
+    @media (orientation: landscape) {
+      .kiosk-body,
+      #app {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .screen {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .split-layout {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0.875rem;
+        overflow: hidden;
+      }
+
+      .split-left {
+        grid-column: span 8 / span 8;
+        height: 100%;
+        min-height: 0;
+      }
+
+      .split-right {
+        grid-column: span 4 / span 4;
+        height: 100%;
+        min-height: 0;
+      }
+
+      .preview-canvas-wrap {
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: 2 / 3;
+      }
+
+      .review-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+
+      .select-grid-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+
+      .select-grid-12 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+
+      .filter-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+
+      .filter-card {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: center;
+        justify-items: center;
+        gap: 0.35rem;
+        height: 100%;
+        min-height: 0;
+      }
+
+      .frame-list-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+
+      .frame-card {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: center;
+        justify-items: center;
+        gap: 0.35rem;
+        height: 100%;
+        min-height: 0;
+      }
+
+      .frame-thumb-inner {
+        height: 100%;
+        width: auto;
+        max-width: 100%;
+        aspect-ratio: 2 / 3;
+      }
+
+      .print-layout {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        height: 100%;
+        max-height: 650px;
+      }
+    }
+
+    /* 세로모드: 사진이 찌그러지거나 사라지지 않도록 자연스러운 세로 스크롤 및 큼직한 2열 배치 */
+    @media (orientation: portrait) {
+      .kiosk-body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      #app {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      .screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      .screen-fixed {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .split-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        overflow: visible;
+      }
+
+      .split-left,
+      .split-right {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+
+      .preview-canvas-wrap {
+        width: 100%;
+        max-width: 260px;
+        height: auto;
+        aspect-ratio: 2 / 3;
+      }
+
+      .review-photo-grid,
+      .select-grid-6,
+      .select-grid-12,
+      .filter-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+      }
+
+      .photo-slot-box {
+        width: 100%;
+        height: auto;
+      }
+
+      .filter-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        height: auto;
+      }
+
+      .frame-list-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+      }
+
+      .frame-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        height: auto;
+      }
+
+      .frame-thumb-inner {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 2 / 3;
+      }
+
+      .print-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        height: auto;
+        max-height: none;
+      }
     }
 
     /* QR 코드 내부 이미지 정렬 */
@@ -176,20 +372,20 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 h-dvh w-full overflow-hidden">
+<body class="kiosk-body bg-slate-50 text-slate-900 w-full">
 
   <!-- =====================================================================
-       메인 애플리케이션 컨테이너 (태블릿 브라우저 주소창 포함 한 화면 꽉 채움)
+       메인 애플리케이션 컨테이너 (가로모드 한 화면 맞춤 / 세로모드 자연 스크롤)
        ===================================================================== -->
-  <div id="app" class="w-full h-dvh flex flex-col overflow-hidden">
+  <div id="app" class="w-full flex flex-col">
 
     <!-- ===================================================================
          1. 첫 화면 (Start Screen) — 촬영 시작 버튼 + 우측 상단 전체화면 토글
          =================================================================== -->
-    <section id="screen-start" class="screen relative flex-1 h-full flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
+    <section id="screen-start" class="screen screen-fixed relative flex-1 flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
       <!-- 버전 표시 (왼쪽 구석) -->
       <span class="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/75 border border-slate-200/80 text-slate-400 text-xs font-bold tracking-wide">
-        v1.13
+        v1.14
       </span>
 
       <!-- 크롬 주소창 숨김용 전체화면 버튼 -->
@@ -231,7 +427,7 @@
     <!-- ===================================================================
          2. 카메라 촬영 화면 (Camera Screen) — 전면 카메라 + 5초 타이머 × 6장
          =================================================================== -->
-    <section id="screen-camera" class="screen hidden flex-1 h-full flex flex-col bg-slate-950 text-white p-3 sm:p-4 overflow-hidden">
+    <section id="screen-camera" class="screen screen-fixed hidden flex-1 flex flex-col bg-slate-950 text-white p-3 sm:p-4 overflow-hidden">
       <!-- 상단 상태 바 -->
       <header class="w-full max-w-5xl mx-auto shrink-0 flex items-center justify-between mb-2">
         <div class="flex items-center gap-3">
@@ -339,7 +535,7 @@
     <!-- ===================================================================
          3. 1차 촬영 결과 확인 화면 (6장 확인 후 다시찍기 / 사진 고르기 선택)
          =================================================================== -->
-    <section id="screen-review" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-6xl w-full mx-auto overflow-hidden">
+    <section id="screen-review" class="screen hidden flex-1 flex flex-col p-3 sm:p-5 max-w-6xl w-full mx-auto">
       <header class="shrink-0 flex items-start justify-between gap-2 mb-3">
         <div class="w-36 hidden sm:block"></div>
         <div class="text-center flex-1 min-w-0">
@@ -370,8 +566,8 @@
         </div>
       </header>
 
-      <!-- 촬영된 6장 그리드 (3열×2행 고정으로 한 화면에 꽉 맞춤) -->
-      <div id="review-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-2.5 sm:gap-3.5 mb-3 sm:mb-4">
+      <!-- 촬영된 6장 그리드 (가로/세로 모두 3행×2열 + 출력 비율 528:376 유지) -->
+      <div id="review-grid" class="review-photo-grid flex-1 min-h-0 grid gap-2.5 sm:gap-3.5 mb-3 sm:mb-4">
         <!-- JS로 6장 렌더링 -->
       </div>
 
@@ -400,7 +596,7 @@
     <!-- ===================================================================
          4. 사진 고르기 화면 (6장 또는 12장 중 4장 선택 + 실시간 4×6 프레임 배치)
          =================================================================== -->
-    <section id="screen-select" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto overflow-hidden">
+    <section id="screen-select" class="screen hidden flex-1 flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto">
       <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
@@ -438,17 +634,17 @@
         </div>
       </header>
 
-      <!-- 메인 콘텐츠: 좌측 사진 목록 + 우측 4×6 프레임 미리보기 (한 화면 고정) -->
-      <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 overflow-hidden">
+      <!-- 메인 콘텐츠: 좌측 사진 목록(3행×2열) + 우측 4×6 프레임 미리보기 -->
+      <div class="split-layout flex-1 min-h-0">
         <!-- 사진 목록 영역 -->
-        <div class="md:col-span-8 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-          <div id="select-photo-grid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5">
-            <!-- JS로 6장(2×3) 또는 12장(4×3) 자동 맞춤 렌더링 -->
+        <div class="split-left bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col">
+          <div id="select-photo-grid" class="select-grid-6 flex-1 min-h-0 grid gap-2.5">
+            <!-- JS로 6장(3행×2열) 또는 12장(3행×4열 / 세로 2열) 자동 맞춤 렌더링 -->
           </div>
         </div>
 
         <!-- 4×6 실시간 프레임 미리보기 영역 -->
-        <div class="md:col-span-4 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-between gap-2.5 overflow-hidden">
+        <div class="split-right bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-between gap-2.5">
           <div class="w-full shrink-0 flex items-center justify-between">
             <span class="text-xs sm:text-sm font-bold text-slate-700">4×6 인화지 미리보기</span>
             <span class="text-[11px] font-medium text-slate-400">1열·2열 동일 배치</span>
@@ -456,7 +652,7 @@
 
           <!-- 실시간 4×6 캔버스 미리보기 -->
           <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-            <div class="h-full max-w-full aspect-[2/3] rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-100">
+            <div class="preview-canvas-wrap rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-100">
               <canvas id="select-preview-canvas" class="w-full h-full block"></canvas>
             </div>
           </div>
@@ -475,9 +671,9 @@
     </section>
 
     <!-- ===================================================================
-         5. 필터 고르기 화면 (고른 사진에 필터별 예시 사진 표시 + 확정 버튼)
+         5. 필터 고르기 화면 (흑백 제외 6종 · 3행×2열 배치 + 확정 버튼)
          =================================================================== -->
-    <section id="screen-filter" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto overflow-hidden">
+    <section id="screen-filter" class="screen hidden flex-1 flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto">
       <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
@@ -512,22 +708,22 @@
         </div>
       </header>
 
-      <!-- 메인 콘텐츠: 좌측 필터 예시 사진 그리드 + 우측 4×6 미리보기 및 확정 버튼 -->
-      <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 overflow-hidden">
-        <!-- 필터별 예시 사진 목록 (4열×2행 한 화면 맞춤) -->
-        <div class="md:col-span-8 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+      <!-- 메인 콘텐츠: 좌측 필터 예시 사진 그리드(3행×2열) + 우측 4×6 미리보기 및 확정 버튼 -->
+      <div class="split-layout flex-1 min-h-0">
+        <!-- 필터별 예시 사진 목록 (3행×2열) -->
+        <div class="split-left bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col">
           <div class="shrink-0 flex items-center justify-between mb-2">
             <span class="text-xs sm:text-sm font-bold text-slate-700">필터별 예시 사진</span>
             <span class="text-xs font-semibold text-slate-400">터치하면 오른쪽에 즉시 적용됩니다</span>
           </div>
 
-          <div id="filter-list-grid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5 sm:gap-3">
-            <!-- JS에서 고른 사진(1번)에 각 필터를 적용한 예시 썸네일 자동 렌더링 (2열×3행) -->
+          <div id="filter-list-grid" class="filter-photo-grid flex-1 min-h-0 grid gap-2.5 sm:gap-3">
+            <!-- JS에서 고른 사진(1번)에 각 필터를 적용한 예시 썸네일 자동 렌더링 (3행×2열) -->
           </div>
         </div>
 
         <!-- 선택된 필터 미리보기 + 확정 버튼 -->
-        <div class="md:col-span-4 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-between gap-2.5 overflow-hidden">
+        <div class="split-right bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-between gap-2.5">
           <div class="w-full shrink-0 flex items-center justify-between">
             <span class="text-xs sm:text-sm font-bold text-slate-700">선택된 필터</span>
             <span id="selected-filter-name" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
@@ -536,7 +732,7 @@
           </div>
 
           <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-            <div class="h-full max-w-full aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
+            <div class="preview-canvas-wrap rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
               <canvas id="filter-preview-canvas" class="w-full h-full block"></canvas>
             </div>
           </div>
@@ -555,7 +751,7 @@
     <!-- ===================================================================
          6. 프레임 고르기 화면 (필터 선택과 분리된 전용 페이지)
          =================================================================== -->
-    <section id="screen-frame" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto overflow-hidden">
+    <section id="screen-frame" class="screen hidden flex-1 flex flex-col p-3 sm:p-5 max-w-7xl w-full mx-auto">
       <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
@@ -590,22 +786,22 @@
         </div>
       </header>
 
-      <!-- 메인 콘텐츠: 좌측 프레임 리스트 + 우측 4×6 미리보기 (한 화면 고정) -->
-      <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 overflow-hidden">
-        <!-- 등록된 프레임 목록 (4열×2행 한 화면 맞춤, 추후 프레임 증가 시 내부만 스크롤) -->
-        <div class="md:col-span-8 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+      <!-- 메인 콘텐츠: 좌측 프레임 리스트 + 우측 4×6 미리보기 -->
+      <div class="split-layout flex-1 min-h-0">
+        <!-- 등록된 프레임 목록 -->
+        <div class="split-left bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col">
           <div class="shrink-0 flex items-center justify-between mb-2">
             <span class="text-xs sm:text-sm font-bold text-slate-700">전체 프레임 목록</span>
             <span id="frame-total-count" class="text-xs font-semibold text-slate-400">총 0개</span>
           </div>
 
-          <div id="frame-list-grid" class="flex-1 min-h-0 grid grid-cols-4 grid-rows-2 gap-2 sm:gap-3 overflow-y-auto no-scrollbar">
+          <div id="frame-list-grid" class="frame-list-grid flex-1 min-h-0 grid gap-2 sm:gap-3 overflow-y-auto no-scrollbar">
             <!-- JS에서 FRAMES 배열을 기반으로 자동 렌더링 -->
           </div>
         </div>
 
         <!-- 선택된 프레임 미리보기 + 다음 단계 버튼 -->
-        <div class="md:col-span-4 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-between gap-2.5 overflow-hidden">
+        <div class="split-right bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-between gap-2.5">
           <div class="w-full shrink-0 flex items-center justify-between">
             <span class="text-xs sm:text-sm font-bold text-slate-700">선택된 프레임</span>
             <span id="selected-frame-name" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
@@ -614,7 +810,7 @@
           </div>
 
           <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-            <div class="h-full max-w-full aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
+            <div class="preview-canvas-wrap rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
               <canvas id="frame-preview-canvas" class="w-full h-full block"></canvas>
             </div>
           </div>
@@ -633,7 +829,7 @@
     <!-- ===================================================================
          7. 인쇄 장수 선택 및 인쇄 화면 (Print Screen)
          =================================================================== -->
-    <section id="screen-print" class="screen hidden flex-1 h-full flex flex-col p-3 sm:p-5 max-w-5xl w-full mx-auto overflow-hidden">
+    <section id="screen-print" class="screen hidden flex-1 flex flex-col p-3 sm:p-5 max-w-5xl w-full mx-auto">
       <header class="shrink-0 w-full flex items-center justify-end gap-1.5 sm:gap-2 mb-2.5">
         <button
           type="button"
@@ -651,11 +847,11 @@
       </header>
 
       <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-        <div class="w-full h-full max-h-[650px] bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 items-center overflow-hidden">
+        <div class="print-layout w-full bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 items-center">
           <!-- 최종 4×6 완성본 미리보기 -->
           <div class="h-full min-h-0 flex flex-col items-center justify-center gap-2">
             <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-              <div class="h-full max-w-full aspect-[2/3] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
+              <div class="preview-canvas-wrap rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-slate-100">
                 <canvas id="print-preview-canvas" class="w-full h-full block"></canvas>
               </div>
             </div>
@@ -832,9 +1028,12 @@
        애플리케이션 JavaScript 로직
        ===================================================================== -->
   <script>
+    // QR 사진 업로드용 Google Apps Script 웹 앱 URL (/exec)
+    const GAS_UPLOAD_URL = typeof window.GAS_UPLOAD_URL === 'string' ? window.GAS_UPLOAD_URL : '';
+
     /**
      * =========================================================================
-     * [1] 사진 필터 목록 (6종 — 2열×3행 배치)
+     * [1] 사진 필터 목록 (흑백 감성 제외 6종 — 3행×2열 배치)
      * =========================================================================
      */
     const FILTERS = [
@@ -1091,6 +1290,55 @@
         target.classList.remove('hidden');
       }
       state.currentScreen = screenName;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      scheduleFitPhotoSlots();
+    }
+
+    /**
+     * 모든 사진 슬롯(.photo-slot-box)을 실제 출력 비율(528:376)에 정확히 맞춰 리사이즈
+     * - 가로모드: 각 그리드 셀(3행×2열 등) 내부에 잘림 없이 최대 크기로 맞춤
+     * - 세로모드: 가로폭 100% + aspect-ratio 528/376 으로 큼직하고 선명하게 표시
+     */
+    let fitSlotsRaf = null;
+
+    function fitAllPhotoSlots() {
+      const isLandscape = window.innerWidth >= window.innerHeight;
+      const ratio = PRINT_LAYOUT.photoWidth / PRINT_LAYOUT.photoHeight; // 528 / 376
+
+      document.querySelectorAll('.photo-slot-cell').forEach((cell) => {
+        const box = cell.querySelector('.photo-slot-box');
+        if (!box) return;
+        if (cell.offsetParent === null) return;
+
+        const isCameraStrip = Boolean(cell.closest('#camera-progress-strip'));
+
+        if (!isLandscape && !isCameraStrip) {
+          box.style.width = '100%';
+          box.style.height = 'auto';
+          return;
+        }
+
+        const cw = cell.clientWidth;
+        const ch = cell.clientHeight;
+        if (cw <= 0 || ch <= 0) return;
+
+        let w = cw;
+        let h = w / ratio;
+        if (h > ch) {
+          h = ch;
+          w = h * ratio;
+        }
+        box.style.width = `${Math.floor(w)}px`;
+        box.style.height = `${Math.floor(h)}px`;
+      });
+    }
+
+    function scheduleFitPhotoSlots() {
+      if (fitSlotsRaf) cancelAnimationFrame(fitSlotsRaf);
+      fitSlotsRaf = requestAnimationFrame(() => {
+        fitAllPhotoSlots();
+        fitSlotsRaf = null;
+      });
     }
 
     function showToast(message, type = 'info') {
@@ -1195,16 +1443,17 @@
       FILTERS.forEach((filter) => {
         const isActive = filter.id === state.selectedFilterId;
 
-        const card = document.createElement('button');
-        card.type = 'button';
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
         card.className =
-          'h-full min-h-0 flex flex-col items-center p-2 rounded-2xl border-2 transition-all duration-150 active:scale-95 overflow-hidden ' +
+          'filter-card cursor-pointer p-2 rounded-2xl border-2 transition-all duration-150 active:scale-95 overflow-hidden ' +
           (isActive
             ? 'border-rose-500 bg-rose-50/80 shadow-md'
             : 'border-slate-200 bg-white hover:border-rose-300');
 
         const thumbWrap = document.createElement('div');
-        thumbWrap.className = 'photo-slot-cell flex-1 min-h-0 w-full mb-1.5';
+        thumbWrap.className = 'photo-slot-cell w-full h-full';
 
         const thumbBox = document.createElement('div');
         thumbBox.className = 'photo-slot-box relative rounded-xl overflow-hidden bg-slate-100';
@@ -1236,14 +1485,24 @@
         label.textContent = `${filter.emoji} ${filter.name}`;
         card.appendChild(label);
 
-        card.addEventListener('click', () => {
+        const selectThisFilter = () => {
           state.selectedFilterId = filter.id;
           renderFilterExampleGrid();
           updateFilterPreview();
+        };
+
+        card.addEventListener('click', selectThisFilter);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectThisFilter();
+          }
         });
 
         grid.appendChild(card);
       });
+
+      scheduleFitPhotoSlots();
     }
 
     function updateFilterPreview() {
@@ -1303,6 +1562,8 @@
         cell.appendChild(slot);
         strip.appendChild(cell);
       }
+
+      scheduleFitPhotoSlots();
     }
 
     async function startCameraSession(roundNumber) {
@@ -1532,6 +1793,8 @@
         cell.appendChild(card);
         grid.appendChild(cell);
       });
+
+      scheduleFitPhotoSlots();
     }
 
     /**
@@ -1748,11 +2011,11 @@
       const grid = document.getElementById('select-photo-grid');
       grid.innerHTML = '';
 
-      // 6장이면 2열×3행(1·2 / 3·4 / 5·6), 12장이면 4열×3행으로 한 화면에 맞춤
+      // 6장이면 3행×2열(1·2 / 3·4 / 5·6), 12장이면 가로 3행×4열 / 세로 2열로 맞춤
       if (state.photos.length > 6) {
-        grid.className = 'flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-2';
+        grid.className = 'select-grid-12 flex-1 min-h-0 grid gap-2';
       } else {
-        grid.className = 'flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5';
+        grid.className = 'select-grid-6 flex-1 min-h-0 grid gap-2.5';
       }
 
       state.photos.forEach((src, idx) => {
@@ -1797,6 +2060,8 @@
         cell.appendChild(btn);
         grid.appendChild(cell);
       });
+
+      scheduleFitPhotoSlots();
     }
 
     function togglePhotoSelection(photoIdx) {
@@ -1849,19 +2114,20 @@
       FRAMES.forEach((frame) => {
         const isActive = frame.id === state.selectedFrameId;
 
-        const card = document.createElement('button');
-        card.type = 'button';
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
         card.className =
-          'h-full min-h-0 flex flex-col items-center p-2 rounded-2xl border-2 transition-all duration-150 active:scale-95 overflow-hidden ' +
+          'frame-card cursor-pointer p-2 rounded-2xl border-2 transition-all duration-150 active:scale-95 overflow-hidden ' +
           (isActive
             ? 'border-rose-500 bg-rose-50/70 shadow-md'
             : 'border-slate-200 bg-white hover:border-rose-300');
 
         const thumbWrap = document.createElement('div');
-        thumbWrap.className = 'flex-1 min-h-0 w-full flex items-center justify-center mb-1.5';
+        thumbWrap.className = 'w-full h-full min-h-0 flex items-center justify-center';
 
         const thumbInner = document.createElement('div');
-        thumbInner.className = 'h-full max-w-full aspect-[2/3] rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100';
+        thumbInner.className = 'frame-thumb-inner rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100';
 
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.className = 'w-full h-full block';
@@ -1876,10 +2142,18 @@
         label.textContent = frame.name;
         card.appendChild(label);
 
-        card.addEventListener('click', () => {
+        const selectThisFrame = () => {
           state.selectedFrameId = frame.id;
           renderFrameList();
           updateFramePreview();
+        };
+
+        card.addEventListener('click', selectThisFrame);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectThisFrame();
+          }
         });
 
         grid.appendChild(card);
@@ -2077,6 +2351,10 @@
       });
       document.addEventListener('fullscreenchange', updateFullscreenLabels);
       document.addEventListener('webkitfullscreenchange', updateFullscreenLabels);
+      window.addEventListener('resize', scheduleFitPhotoSlots);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(fitAllPhotoSlots, 180);
+      });
 
       // 1. 첫 화면 -> 촬영 시작
       document.getElementById('btn-start-shoot').addEventListener('click', () => {
