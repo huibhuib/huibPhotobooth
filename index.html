@@ -200,6 +200,13 @@
 
     /* 세로모드: 사진이 찌그러지거나 사라지지 않도록 자연스러운 세로 스크롤 및 큼직한 2열 배치 */
     @media (orientation: portrait) {
+      html {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
       .kiosk-body {
         height: auto;
         min-height: 100dvh;
@@ -229,6 +236,8 @@
         flex-direction: column;
         gap: 1rem;
         overflow: visible;
+        flex: none;
+        height: auto;
       }
 
       .split-left,
@@ -236,6 +245,14 @@
         width: 100%;
         height: auto;
         overflow: visible;
+        flex: none;
+      }
+
+      .split-right > .flex-1,
+      .print-layout > div,
+      .print-layout .flex-1 {
+        flex: none;
+        height: auto;
       }
 
       .preview-canvas-wrap {
@@ -251,11 +268,34 @@
       .filter-photo-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-auto-rows: auto;
+        flex: none;
+        height: auto;
+        min-height: auto;
+        overflow: visible;
       }
 
-      .photo-slot-box {
+      /* 세로모드 사진 슬롯: flex/높이 순환 참조를 제거하고 출력 비율(528:376)로 선명하게 고정 */
+      .screen:not(#screen-camera) .photo-slot-cell {
+        display: block;
         width: 100%;
         height: auto;
+        overflow: visible;
+      }
+
+      .screen:not(#screen-camera) .photo-slot-box {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        aspect-ratio: 528 / 376;
+      }
+
+      .screen:not(#screen-camera) .photo-slot-box > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
 
       .filter-card {
@@ -269,6 +309,10 @@
       .frame-list-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-auto-rows: auto;
+        flex: none;
+        height: auto;
+        min-height: auto;
+        overflow: visible;
       }
 
       .frame-card {
@@ -385,7 +429,7 @@
     <section id="screen-start" class="screen screen-fixed relative flex-1 flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
       <!-- 버전 표시 (왼쪽 구석) -->
       <span class="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/75 border border-slate-200/80 text-slate-400 text-xs font-bold tracking-wide">
-        v1.14
+        v1.15
       </span>
 
       <!-- 크롬 주소창 숨김용 전체화면 버튼 -->
@@ -1302,7 +1346,7 @@
     let fitSlotsRaf = null;
 
     function fitAllPhotoSlots() {
-      const isLandscape = window.innerWidth >= window.innerHeight;
+      const isLandscape = window.matchMedia('(orientation: landscape)').matches;
       const ratio = PRINT_LAYOUT.photoWidth / PRINT_LAYOUT.photoHeight; // 528 / 376
 
       document.querySelectorAll('.photo-slot-cell').forEach((cell) => {
@@ -1313,8 +1357,9 @@
         const isCameraStrip = Boolean(cell.closest('#camera-progress-strip'));
 
         if (!isLandscape && !isCameraStrip) {
+          const cw = cell.clientWidth;
           box.style.width = '100%';
-          box.style.height = 'auto';
+          box.style.height = cw > 0 ? `${Math.round(cw / ratio)}px` : 'auto';
           return;
         }
 
@@ -2025,10 +2070,11 @@
         const cell = document.createElement('div');
         cell.className = 'photo-slot-cell w-full h-full';
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
+        const btn = document.createElement('div');
+        btn.setAttribute('role', 'button');
+        btn.tabIndex = 0;
         btn.className =
-          'photo-slot-box relative rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
+          'photo-slot-box relative cursor-pointer rounded-2xl overflow-hidden transition-all duration-150 focus:outline-none ' +
           (isSelected
             ? 'ring-4 ring-rose-500 scale-[0.97] shadow-md'
             : 'ring-1 ring-slate-200 hover:ring-2 hover:ring-rose-300 active:scale-95');
@@ -2057,6 +2103,12 @@
         }
 
         btn.addEventListener('click', () => togglePhotoSelection(idx));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            togglePhotoSelection(idx);
+          }
+        });
         cell.appendChild(btn);
         grid.appendChild(cell);
       });
@@ -2353,7 +2405,8 @@
       document.addEventListener('webkitfullscreenchange', updateFullscreenLabels);
       window.addEventListener('resize', scheduleFitPhotoSlots);
       window.addEventListener('orientationchange', () => {
-        setTimeout(fitAllPhotoSlots, 180);
+        setTimeout(fitAllPhotoSlots, 120);
+        setTimeout(fitAllPhotoSlots, 350);
       });
 
       // 1. 첫 화면 -> 촬영 시작
