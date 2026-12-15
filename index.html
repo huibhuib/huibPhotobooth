@@ -84,8 +84,6 @@
     /* 실제 인화 슬롯(528×376)과 100% 동일한 비율 유지 컨테이너 */
     .photo-slot-cell {
       container-type: size;
-      width: 100%;
-      height: 100%;
       min-width: 0;
       min-height: 0;
       display: flex;
@@ -191,7 +189,7 @@
     <section id="screen-start" class="screen relative flex-1 h-full flex flex-col items-center justify-center p-6 sm:p-10 bg-gradient-to-br from-rose-50 via-white to-indigo-50 overflow-hidden">
       <!-- 버전 표시 (왼쪽 구석) -->
       <span class="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/75 border border-slate-200/80 text-slate-400 text-xs font-bold tracking-wide">
-        v1.12
+        v1.13
       </span>
 
       <!-- 크롬 주소창 숨김용 전체화면 버튼 -->
@@ -444,8 +442,8 @@
       <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 overflow-hidden">
         <!-- 사진 목록 영역 -->
         <div class="md:col-span-8 h-full min-h-0 bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col overflow-hidden">
-          <div id="select-photo-grid" class="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-2.5">
-            <!-- JS로 6장(3×2) 또는 12장(4×3) 자동 맞춤 렌더링 -->
+          <div id="select-photo-grid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5">
+            <!-- JS로 6장(2×3) 또는 12장(4×3) 자동 맞춤 렌더링 -->
           </div>
         </div>
 
@@ -523,8 +521,8 @@
             <span class="text-xs font-semibold text-slate-400">터치하면 오른쪽에 즉시 적용됩니다</span>
           </div>
 
-          <div id="filter-list-grid" class="flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-2 gap-2.5 sm:gap-3">
-            <!-- JS에서 고른 사진(1번)에 각 필터를 적용한 예시 썸네일 자동 렌더링 -->
+          <div id="filter-list-grid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5 sm:gap-3">
+            <!-- JS에서 고른 사진(1번)에 각 필터를 적용한 예시 썸네일 자동 렌더링 (2열×3행) -->
           </div>
         </div>
 
@@ -836,14 +834,7 @@
   <script>
     /**
      * =========================================================================
-     * [0] QR 사진 공유용 Google Apps Script 웹 앱 주소 설정 (고정)
-     * =========================================================================
-     */
-    const GAS_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzahQL5_5hAszRVae8mQi9XOnaprt8b7kWwTjeWwLWAeCLiVODs6mTjYK7r1qfLsdo-fA/exec';
-
-    /**
-     * =========================================================================
-     * [1] 사진 필터 목록 (7종)
+     * [1] 사진 필터 목록 (6종 — 2열×3행 배치)
      * =========================================================================
      */
     const FILTERS = [
@@ -852,7 +843,6 @@
       { id: 'peach',  name: '복숭아 핑크', emoji: '🍑', css: 'brightness(1.08) contrast(0.98) saturate(1.18) sepia(0.14) hue-rotate(-10deg)' },
       { id: 'cool',   name: '청량 쿨톤',   emoji: '🧊', css: 'brightness(1.05) contrast(1.06) saturate(1.12) hue-rotate(8deg)' },
       { id: 'warm',   name: '따뜻한 필름', emoji: '🎞️', css: 'brightness(1.03) contrast(1.08) sepia(0.28) saturate(1.15)' },
-      { id: 'bw',     name: '흑백 감성',   emoji: '🖤', css: 'grayscale(1) contrast(1.18) brightness(1.04)' },
       { id: 'vivid',  name: '선명하게',    emoji: '🌈', css: 'contrast(1.14) saturate(1.32) brightness(1.03)' }
     ];
 
@@ -1290,7 +1280,7 @@
 
       for (let i = 0; i < SHOOT_CONFIG.shotsPerRound; i++) {
         const cell = document.createElement('div');
-        cell.className = 'photo-slot-cell';
+        cell.className = 'photo-slot-cell w-full h-full';
 
         const slot = document.createElement('div');
         slot.className =
@@ -1523,7 +1513,7 @@
 
       state.photos.forEach((src, idx) => {
         const cell = document.createElement('div');
-        cell.className = 'photo-slot-cell';
+        cell.className = 'photo-slot-cell w-full h-full';
 
         const card = document.createElement('div');
         card.className = 'photo-slot-box relative rounded-2xl overflow-hidden bg-slate-200 shadow-sm border border-slate-200';
@@ -1758,11 +1748,11 @@
       const grid = document.getElementById('select-photo-grid');
       grid.innerHTML = '';
 
-      // 6장이면 3열×2행, 12장이면 4열×3행으로 한 화면에 맞춤
+      // 6장이면 2열×3행(1·2 / 3·4 / 5·6), 12장이면 4열×3행으로 한 화면에 맞춤
       if (state.photos.length > 6) {
         grid.className = 'flex-1 min-h-0 grid grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-2';
       } else {
-        grid.className = 'flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-2.5';
+        grid.className = 'flex-1 min-h-0 grid grid-cols-2 grid-rows-3 gap-2.5';
       }
 
       state.photos.forEach((src, idx) => {
@@ -1770,7 +1760,7 @@
         const isSelected = orderIndex !== -1;
 
         const cell = document.createElement('div');
-        cell.className = 'photo-slot-cell';
+        cell.className = 'photo-slot-cell w-full h-full';
 
         const btn = document.createElement('button');
         btn.type = 'button';
